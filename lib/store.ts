@@ -1,0 +1,141 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+/**
+ * Cart and wishlist stores.
+ * - Guest: kept in this browser's localStorage.
+ * - Signed in: kept on the customer's account in Postgres (/api/cart, /api/wishlist); the
+ *   browser holds only an in-memory copy. AccountSync switches modes on sign-in/sign-out.
+ */
+function createStore<T>(key: string, initial: T, endpoint: string, field: string) {
+  const listeners = new Set<() => void>();
+  let cache: T | undefined;
+  let account = false; // true while a signed-in customer's data is loaded
+
+  function readLocal(): T {
+    try {
+      const raw = window.localStorage.getItem(key);
+      return raw ? (JSON.parse(raw) as T) : initial;
+    } catch {
+      return initial;
+    }
+  }
+
+  function read(): T {
+    if (cache === undefined) cache = account ? initial : readLocal();
+    return cache;
+  }
+
+  function set(next: T) {
+    cache = next;
+    listeners.forEach((listener) => listener());
+  }
+
+  function write(next: T) {
+    set(next);
+    if (account) {
+      // Optimistic: the UI updates now; the account copy is replaced in the background.
+      fetch(endpoint, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ [field]: next }) })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => data && account && set(data[field] as T))
+        .catch(() => {});
+    } else {
+      window.localStorage.setItem(key, JSON.stringify(next));
+    }
+  }
+
+  /** Signed in: load the account copy, merge in what was saved as a guest, then clear the guest copy. */
+  async function loadAccount(merge: (account: T, guest: T) => T, isEmpty: (value: T) => boolean) {
+    const response = await fetch(endpoint);
+    if (!response.ok) return;
+    const remote = (await response.json())[field] as T;
+    const guest = readLocal();
+    account = true;
+    window.localStorage.removeItem(key);
+    if (isEmpty(guest)) set(remote);
+    else write(merge(remote, guest));
+  }
+
+  /** Signed out: drop the account copy; this browser starts empty as a guest. */
+  function resetToGuest() {
+    if (!account) return;
+    account = false;
+    set(readLocal());
+  }
+
+  function subscribe(listener: () => void) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  }
+
+  function useValue() {
+    return useSyncExternalStore(subscribe, read, () => initial);
+  }
+
+  return { read, write, useValue, loadAccount, resetToGuest };
+}
+
+export type CartItem = { productId: string; size: string; quantity: number };
+
+const cartStore = createStore<CartItem[]>("sbs-cart", [], "/api/cart", "items");
+const wishlistStore = createStore<string[]>("sbs-wishlist", [], "/api/wishlist", "ids");
+
+/** Called by AccountSync when the session changes. */
+export async function syncAccount(signedIn: boolean) {
+  if (!signedIn) {
+    cartStore.resetToGuest();
+    wishlistStore.resetToGuest();
+    return;
+  }
+  await Promise.all([
+    wishlistStore.loadAccount((account, guest) => [...new Set([...account, ...guest])], (ids) => !ids.length),
+    cartStore.loadAccount((account, guest) => {
+      // Same shoe + size in both: add the quantities together (capped at 99).
+      const merged = account.map((item) => ({ ...item }));
+      for (const item of guest) {
+        const existing = merged.find((i) => i.productId === item.productId && i.size === item.size);
+        if (existing) existing.quantity = Math.min(99, existing.quantity + item.quantity);
+        else merged.push({ ...item });
+      }
+      return merged;
+    }, (items) => !items.length),
+  ]);
+}
+
+export function useCart() {
+  const items = cartStore.useValue();
+  return {
+    items,
+    add(productId: string, size: string, quantity = 1) {
+      const current = cartStore.read();
+      const existing = current.find((i) => i.productId === productId && i.size === size);
+      cartStore.write(existing
+        ? current.map((i) => (i === existing ? { ...i, quantity: Math.min(99, i.quantity + quantity) } : i))
+        : [...current, { productId, size, quantity }]);
+    },
+    setQuantity(productId: string, size: string, quantity: number) {
+      cartStore.write(cartStore.read()
+        .map((i) => (i.productId === productId && i.size === size ? { ...i, quantity: Math.min(99, quantity) } : i))
+        .filter((i) => i.quantity > 0));
+    },
+    remove(productId: string, size: string) {
+      cartStore.write(cartStore.read().filter((i) => !(i.productId === productId && i.size === size)));
+    },
+    clear() {
+      cartStore.write([]);
+    },
+  };
+}
+
+export function useWishlist() {
+  const ids = wishlistStore.useValue();
+  return {
+    ids,
+    has: (productId: string) => ids.includes(productId),
+    toggle(productId: string) {
+      const current = wishlistStore.read();
+      wishlistStore.write(current.includes(productId) ? current.filter((id) => id !== productId) : [...current, productId]);
+    },
+  };
+}
