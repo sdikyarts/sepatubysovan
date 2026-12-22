@@ -91,7 +91,7 @@ export function AdminSidebar({
       <div className={styles.sidebarTop}>
         <div className={styles.brand}>
           <Link href="/admin" aria-label="Beranda admin sepatubysovan">
-            <Image src="/home/logo.svg" width={120} height={56} alt="" priority />
+            <Image src="/home/logo.svg" width={120} height={56} alt="" preload />
           </Link>
           <span>Admin</span>
         </div>

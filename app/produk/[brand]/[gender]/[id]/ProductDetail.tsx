@@ -66,7 +66,7 @@ export default function ProductDetail({ product, related, more }: Readonly<{ pro
           <div className={styles.gallery}>
             <div className={styles.mainImage}>
               <div className={shared.crop}>
-                <Image src={gallery[activeImage]} alt={product.name} fill sizes="460px" priority />
+                <Image src={gallery[activeImage]} alt={product.name} fill sizes="460px" preload />
               </div>
             </div>
             {gallery.length > 1 && (

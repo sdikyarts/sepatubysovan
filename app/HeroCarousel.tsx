@@ -58,7 +58,7 @@ export default function HeroCarousel() {
       <div className={styles.heroImage}>
         {SLIDES.map((s, i) => (
           <div key={s.id} className={`${shared.crop} ${styles.heroSlide}`} data-active={i === index} aria-hidden={i !== index}>
-            <Image src={s.image} alt={i === index ? s.alt : ""} fill sizes="828px" priority={i === 0} />
+            <Image src={s.image} alt={i === index ? s.alt : ""} fill sizes="828px" preload={i === 0} />
           </div>
         ))}
       </div>
