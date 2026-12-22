@@ -1,0 +1,1356 @@
+/* Admin area: the sepatubysovan visual language tuned for repeated work.
+   Dials ENERGY 1 / RHYTHM 1 / MOTION 1 (see docs/admin-plan.md).
+   Navy #204478 = primary action / current page; orange (accessible shade #b8441a) = "needs action" accent only. */
+
+.shell {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  grid-template-columns: 248px 1fr;
+  background: #fafafa;
+  color: #0f0f0f;
+  font-size: 14px;
+}
+
+/* Sidebar: plain, not frosted (the blur is a storefront signature). Sticky so the page
+   list stays in reach on long tables. */
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 16px;
+  border-right: 1px solid #e5dede;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 0 8px;
+}
+
+.brand a {
+  display: block;
+  border-radius: 8px;
+}
+
+.brand span {
+  color: #6e5f5f;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav a {
+  display: flex;
+  min-height: 40px;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #6e5f5f;
+  font-weight: 600;
+}
+
+.nav a:hover {
+  background: #e5dede;
+  color: #0f0f0f;
+}
+
+.nav a[aria-current="page"] {
+  background: #204478;
+  color: #fafafa;
+}
+
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 8px 0;
+  border-top: 1px solid #e5dede;
+}
+
+.who {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.who strong {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.who span {
+  overflow: hidden;
+  color: #6e5f5f;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.who .role {
+  color: #204478;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.accountActions {
+  display: flex;
+  gap: 8px;
+}
+
+.button,
+.buttonSecondary {
+  display: inline-flex;
+  min-height: 40px;
+  box-sizing: border-box;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button {
+  background: #204478;
+  color: #fafafa;
+}
+
+.button:hover {
+  background: #2b5594;
+}
+
+.buttonSecondary {
+  background: #e5dede;
+  color: #0f0f0f;
+}
+
+.buttonSecondary:hover {
+  background: #d8cfcf;
+}
+
+.button:disabled,
+.buttonSecondary:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.nav a:focus-visible,
+.brand a:focus-visible,
+.button:focus-visible,
+.buttonSecondary:focus-visible {
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+}
+
+.main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px 40px 48px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.header h1 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.header p {
+  color: #6e5f5f;
+  font-weight: 500;
+}
+
+/* A bordered section; only used where a group of content needs its own boundary. */
+.panel {
+  display: flex;
+  max-width: 880px;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid #e5dede;
+  border-radius: 8px;
+}
+
+.panel h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.permissionGroups {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  row-gap: 12px;
+  column-gap: 24px;
+}
+
+.permissionGroups dt {
+  color: #6e5f5f;
+  font-weight: 600;
+}
+
+.permissionGroups ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 500;
+}
+
+.muted {
+  color: #6e5f5f;
+}
+
+/* Full-page messages: no access, loading. */
+.message {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  padding: 48px max(48px, calc((100% - 560px) / 2));
+}
+
+.message h1 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.message p {
+  max-width: 560px;
+  color: #6e5f5f;
+  font-weight: 500;
+}
+
+.message .button,
+.message .buttonSecondary {
+  flex: none;
+  padding: 8px 20px;
+  white-space: nowrap;
+}
+
+/* "Needs action" count next to Pesanan: the one place the orange accent is used as a fill.
+   Same accessible orange as the storefront pills: white on #b8441a is 5.19:1. */
+.nav a {
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.countPill {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #b8441a;
+  color: #fafafa;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---------- Orders ---------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Status filter: a row of tabs, each with its real count. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tabs button {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #6e5f5f;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  background: #e5dede;
+  color: #0f0f0f;
+}
+
+.tabs button[aria-pressed="true"] {
+  background: #204478;
+  color: #fafafa;
+}
+
+.tabs button span {
+  font-weight: 500;
+}
+
+.search {
+  display: flex;
+  gap: 8px;
+}
+
+.search input,
+.field input {
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid #c7bdbd;
+  border-radius: 8px;
+  background: #fafafa;
+  color: #0f0f0f;
+  font: inherit;
+  font-weight: 500;
+}
+
+.search input {
+  width: 280px;
+}
+
+.search input::placeholder,
+.field input::placeholder {
+  color: #6e5f5f;
+}
+
+.tabs button:focus-visible,
+.search input:focus-visible,
+.field input:focus-visible,
+.tableLink:focus-visible,
+.linkButton:focus-visible {
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: 10px 12px;
+  border-bottom: 1px solid #c7bdbd;
+  color: #6e5f5f;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 12px;
+  border-bottom: 1px solid #e5dede;
+  vertical-align: top;
+}
+
+.table tbody tr:hover {
+  background: #f3efef;
+}
+
+.table .number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tableLink {
+  border-radius: 4px;
+  color: #204478;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tableLink:hover {
+  text-decoration: underline;
+}
+
+.sub {
+  display: block;
+  color: #6e5f5f;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Status text. Orders that still need the shop to act use a darker shade of the palette
+   orange (#b8441a, 5.19:1 on #fafafa); the palette orange itself is 3.71:1 and fails AA
+   for text this size. */
+.status {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status[data-tone="action"] {
+  color: #b8441a;
+}
+
+.status[data-tone="moving"] {
+  color: #204478;
+}
+
+.status[data-tone="done"] {
+  color: #0f0f0f;
+}
+
+.status[data-tone="cancelled"] {
+  color: #6e5f5f;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 32px 0;
+  color: #6e5f5f;
+  font-weight: 500;
+}
+
+.state .button {
+  flex: none;
+}
+
+.error {
+  color: #b8441a;
+  font-weight: 600;
+}
+
+/* Order detail: main column + action column. */
+.detail {
+  display: grid;
+  max-width: 1200px;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 24px;
+}
+
+.stack {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.back {
+  align-self: flex-start;
+  color: #204478;
+  font-weight: 600;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.headline h1 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  row-gap: 8px;
+  column-gap: 16px;
+}
+
+.facts dt {
+  color: #6e5f5f;
+  font-weight: 600;
+}
+
+.facts dd {
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.itemImage {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.itemImage img {
+  object-fit: cover;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid #e5dede;
+}
+
+.totals dt {
+  color: #6e5f5f;
+  font-weight: 600;
+}
+
+.totals dd {
+  font-weight: 600;
+  text-align: right;
+}
+
+.totals .grand {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.timeline li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.actions {
+  position: sticky;
+  top: 32px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.buttonRow {
+  display: flex;
+  gap: 8px;
+}
+
+.linkButton {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #b8441a;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.linkButton:hover {
+  text-decoration: underline;
+}
+
+.linkButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.buttonDanger {
+  display: inline-flex;
+  min-height: 40px;
+  box-sizing: border-box;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #0f0f0f; /* destructive, kept in palette: black, behind a confirm step */
+  color: #fafafa;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.buttonDanger:hover {
+  background: #3a3a3a;
+}
+
+.buttonDanger:focus-visible {
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+}
+
+.buttonDanger:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.search {
+  align-items: center;
+}
+
+.searchLabel {
+  color: #6e5f5f;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Products ---------- */
+
+.thumb {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e5dede;
+}
+
+.thumb img {
+  object-fit: cover;
+}
+
+.noPhoto {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  color: #6e5f5f;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.rowActions {
+  display: flex;
+  gap: 4px;
+}
+
+.iconButton {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #c7bdbd;
+  border-radius: 8px;
+  background: #fafafa;
+  color: #0f0f0f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.iconButton:hover {
+  background: #e5dede;
+}
+
+.iconButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.iconButton:focus-visible,
+.switch:focus-visible,
+.chip:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+}
+
+/* Show/hide switch (a real button with aria-pressed). */
+.switch {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0f0f0f;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.switch::before {
+  width: 36px;
+  height: 20px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: #c7bdbd;
+  box-shadow: inset 2px 0 0 0 #c7bdbd, inset 18px 0 0 0 #fafafa;
+  content: "";
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.switch[aria-pressed="true"]::before {
+  background: #204478;
+  box-shadow: inset 18px 0 0 0 #204478, inset 34px 0 0 0 #fafafa;
+}
+
+.switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.headerRow .button {
+  flex: none;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.field select,
+.field textarea {
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid #c7bdbd;
+  border-radius: 8px;
+  background: #fafafa;
+  color: #0f0f0f;
+  font: inherit;
+  font-weight: 500;
+}
+
+.hint {
+  color: #6e5f5f;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.success {
+  color: #204478;
+  font-weight: 600;
+}
+
+.specRow {
+  display: grid;
+  grid-template-columns: 200px 1fr 36px;
+  gap: 8px;
+}
+
+.specRow input {
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid #c7bdbd;
+  border-radius: 8px;
+  background: #fafafa;
+  font: inherit;
+  font-weight: 500;
+}
+
+.specRow input:focus-visible {
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+}
+
+/* Sizes: one chip per size; sold-out sizes show struck through. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  min-width: 56px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid #c7bdbd;
+  border-radius: 8px;
+  background: #fafafa;
+  color: #0f0f0f;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+  border-color: #204478;
+  background: #204478;
+  color: #fafafa;
+}
+
+.chip[data-soldout="true"] {
+  text-decoration: line-through;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 148px);
+  gap: 16px;
+}
+
+.photo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.photoFrame {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e5dede;
+}
+
+.photoFrame img {
+  object-fit: cover;
+}
+
+.mainLabel {
+  color: #204478;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fileInput {
+  font: inherit;
+}
+
+.fileInput::file-selector-button {
+  min-height: 40px;
+  margin-right: 12px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #204478;
+  color: #fafafa;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.alignStart {
+  flex: none;
+  align-self: flex-start;
+}
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.labelText {
+  font-weight: 600;
+}
+
+/* Beats `.search input` (280px) so the size row fits inside its panel. */
+.search .smallInput {
+  width: 120px;
+  min-width: 0;
+}
+
+.linkNavy {
+  color: #204478;
+}
+
+/* Locked fields (role can only view): visibly read-only. */
+.field input:disabled,
+.field select:disabled,
+.field textarea:disabled,
+.specRow input:disabled {
+  border-color: #e5dede;
+  background: #f0ebeb;
+  color: #6e5f5f;
+  cursor: not-allowed;
+}
+
+/* Side panels are 360px wide: a narrower label column leaves room for emails. */
+.detail aside .facts {
+  grid-template-columns: 104px 1fr;
+}
+
+/* ---------- Staff and roles ---------- */
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.select {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #c7bdbd;
+  border-radius: 8px;
+  background: #fafafa;
+  color: #0f0f0f;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.select:focus-visible,
+.check input:focus-visible {
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+}
+
+.addRow {
+  display: grid;
+  grid-template-columns: 1fr 220px auto;
+  align-items: end;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #e5dede;
+}
+
+.alignEnd {
+  flex: none;
+  align-self: end;
+}
+
+.roleList {
+  display: flex;
+  flex-direction: column;
+}
+
+.roleItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 0;
+  border-top: 1px solid #e5dede;
+}
+
+.roleEditor {
+  padding: 16px;
+  border: 1px solid #c7bdbd;
+  border-radius: 8px;
+}
+
+.permissionPicker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.permissionPicker legend {
+  margin-bottom: 8px;
+}
+
+.permissionGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #204478;
+  cursor: pointer;
+}
+
+/* ---------- Overview (Beranda) ---------- */
+
+.overview {
+  display: grid;
+  max-width: 1200px;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 24px;
+}
+
+.overview .panel {
+  max-width: none;
+}
+
+.overviewWide {
+  grid-column: 1 / -1;
+}
+
+.actionList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.actionList a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.actionList a:hover {
+  background: #e5dede;
+}
+
+.actionList a:focus-visible {
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+}
+
+/* The one place the orange accent marks work waiting for the shop. */
+.actionCount {
+  color: #b8441a;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.figure {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Buttons inside a row keep their natural width and never wrap. */
+.buttonRow .button,
+.buttonRow .buttonSecondary,
+.buttonRow .buttonDanger {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* Nothing waiting: no "needs action" colour. */
+.actionCount[data-zero="true"] {
+  color: #6e5f5f;
+}
+
+/* ---------- Sidebar structure (top: brand + mobile Menu button; body: pages + account) ---------- */
+
+.sidebarTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebarBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.menuToggle {
+  position: relative;
+  display: none;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #e5dede;
+  color: #0f0f0f;
+  cursor: pointer;
+}
+
+.menuToggle:hover,
+.menuToggle[aria-expanded="true"] {
+  background: #d8cfcf;
+}
+
+.menuToggle:focus-visible {
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+}
+
+/* Same three-line icon as the storefront navbar. */
+.menuIcon {
+  width: 18px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
+}
+
+.menuToggle .countPill {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+}
+
+/* ===================== Responsive: tablet (768-1023) and mobile (<768) =====================
+   The admin has no Figma frames; it follows the storefront's tablet/mobile patterns
+   (24px / 16px gutters, two-column layouts stack, mobile Menu panel). */
+@media (max-width: 1023px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  /* Sidebar becomes a top bar: brand, pages as a row, account actions. */
+  .sidebar {
+    z-index: 5;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 24px;
+    border-right: 0;
+    border-bottom: 1px solid #e5dede;
+    background: #fafafa;
+  }
+
+  .brand {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .brand img {
+    width: 84px;
+    height: auto;
+  }
+
+  .sidebarBody {
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .nav {
+    flex: none;
+    flex-flow: row wrap;
+  }
+
+  .account {
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .who {
+    display: none; /* name and role are on Beranda; the bar keeps the actions */
+  }
+
+  .accountActions .button,
+  .accountActions .buttonSecondary {
+    flex: none;
+  }
+
+  .main {
+    padding: 24px 24px 40px;
+  }
+
+  .detail,
+  .overview {
+    grid-template-columns: 1fr;
+  }
+
+  .actions {
+    position: static;
+  }
+
+  .permissionPicker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Wide tables scroll inside their panel instead of squeezing. */
+  .table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search input {
+    width: auto;
+    min-width: 0;
+    flex: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Top bar: brand + Menu; the pages and account open in a panel under it. */
+  .sidebar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 12px 16px;
+  }
+
+  .menuToggle {
+    display: inline-flex;
+  }
+
+  .sidebarBody {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding-top: 12px;
+  }
+
+  .sidebar[data-open="true"] .sidebarBody {
+    display: flex;
+  }
+
+  .nav {
+    flex-direction: column;
+  }
+
+  .account {
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 12px;
+    border-top: 1px solid #e5dede;
+  }
+
+  .who {
+    display: flex;
+  }
+
+  .main {
+    gap: 20px;
+    padding: 20px 16px 40px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .fieldRow,
+  .addRow,
+  .permissionPicker {
+    grid-template-columns: 1fr;
+  }
+
+  .specRow {
+    grid-template-columns: 1fr 36px;
+  }
+
+  .specRow input:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .facts,
+  .detail aside .facts {
+    grid-template-columns: 1fr;
+    row-gap: 2px;
+  }
+
+  .facts dd {
+    margin-bottom: 8px;
+  }
+
+  .headerRow {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .tabs button {
+    flex: none;
+  }
+
+  .message {
+    padding: 32px 16px;
+  }
+}
