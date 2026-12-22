@@ -12,7 +12,7 @@ await client.connect();
 try {
   await client.query("create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())");
   const done = new Set((await client.query("select name from schema_migrations")).rows.map((r) => r.name));
-  const files = (await readdir("db/migrations")).filter((f) => f.endsWith(".sql")).sort();
+  const files = (await readdir("db/migrations")).filter((f) => f.endsWith(".sql")).sort((a, b) => a.localeCompare(b)); // 001_, 002_, ... in order
   for (const file of files) {
     if (done.has(file)) continue;
     await client.query("begin");

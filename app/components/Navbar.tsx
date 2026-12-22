@@ -111,7 +111,7 @@ export default function Navbar({
           />
         </form>
         <Link href="/" className={styles.logo} aria-label="sepatubysovan beranda">
-          <Image src={light ? "/home/logo-light.svg" : "/home/logo.svg"} width={150} height={70} alt="" priority />
+          <Image src={light ? "/home/logo-light.svg" : "/home/logo.svg"} width={150} height={70} alt="" preload />
         </Link>
         <div className={styles.navButtons}>
           {navButtons.map(({ label, href, icon, width, height }) => (
