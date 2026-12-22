@@ -14,7 +14,7 @@ export default function AdminProductPage({ params }: PageProps<"/admin/produk/[i
   );
 }
 
-async function AdminProduct({ params }: { params: PageProps<"/admin/produk/[id]">["params"] }) {
+async function AdminProduct({ params }: Readonly<{ params: PageProps<"/admin/produk/[id]">["params"] }>) {
   const [{ id }, staff] = await Promise.all([params, getStaffSession()]);
   if (!staff || !can(staff.access, "products.view")) return <p className={styles.state}>Role Anda tidak bisa melihat produk.</p>;
   const product = await getAdminProduct(id);

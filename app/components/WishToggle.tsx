@@ -6,7 +6,7 @@ import styles from "./shared.module.css";
 
 // Wishlist heart on a product card's image (top-right). Same look as the product page's
 // wishlist button; shown on card hover/focus, and always while the product is wishlisted.
-export default function WishToggle({ productId, name }: { productId: string; name: string }) {
+export default function WishToggle({ productId, name }: Readonly<{ productId: string; name: string }>) {
   const wishlist = useWishlist();
   const wished = wishlist.has(productId);
   return (

@@ -29,7 +29,7 @@ function useAction() {
   return { busy, run, view };
 }
 
-export function StaffPanel({ members, roles, meId, meIsOwner }: { members: StaffMember[]; roles: Role[]; meId: string; meIsOwner: boolean }) {
+export function StaffPanel({ members, roles, meId, meIsOwner }: Readonly<{ members: StaffMember[]; roles: Role[]; meId: string; meIsOwner: boolean }>) {
   const { busy, run, view } = useAction();
   const [email, setEmail] = useState("");
   const assignable = roles.filter((r) => meIsOwner || !r.isOwner); // only Owners hand out Owner
@@ -108,7 +108,7 @@ export function StaffPanel({ members, roles, meId, meIsOwner }: { members: Staff
   );
 }
 
-export function RolesPanel({ roles }: { roles: Role[] }) {
+export function RolesPanel({ roles }: Readonly<{ roles: Role[] }>) {
   const [creating, setCreating] = useState(false);
   return (
     <section className={styles.panel} aria-labelledby="role">
@@ -124,7 +124,7 @@ export function RolesPanel({ roles }: { roles: Role[] }) {
   );
 }
 
-function RoleItem({ role }: { role: Role }) {
+function RoleItem({ role }: Readonly<{ role: Role }>) {
   const [editing, setEditing] = useState(false);
   const { busy, run, view } = useAction();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -158,7 +158,7 @@ function RoleItem({ role }: { role: Role }) {
   );
 }
 
-function RoleEditor({ role, onDone }: { role?: Role; onDone: () => void }) {
+function RoleEditor({ role, onDone }: Readonly<{ role?: Role; onDone: () => void }>) {
   const { busy, run, view } = useAction();
   const [name, setName] = useState(role?.name ?? "");
   const [description, setDescription] = useState(role?.description ?? "");

@@ -10,7 +10,7 @@ import { useCatalog } from "@/app/components/CatalogProvider";
 
 const crumbs = [{ label: "Home", href: "/" }, { label: "Cart", href: "/cart" }, { label: "Checkout" }];
 
-function ContactForm({ initial }: { initial?: Contact }) {
+function ContactForm({ initial }: Readonly<{ initial?: Contact }>) {
   const router = useRouter();
   const [contact, setContact] = useState<Contact>(initial ?? { name: "", email: "", phone: "", taxInvoice: false });
 

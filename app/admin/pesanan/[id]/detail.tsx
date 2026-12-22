@@ -22,7 +22,7 @@ const STEP_LABEL: Partial<Record<OrderStatus, string>> = {
   Selesai: "Tandai Selesai",
 };
 
-export function OrderDetail({ id }: { id: string }) {
+export function OrderDetail({ id }: Readonly<{ id: string }>) {
   const router = useRouter();
   const catalog = useCatalog();
   const [order, setOrder] = useState<AdminOrder | null>(null);
@@ -163,7 +163,7 @@ export function OrderDetail({ id }: { id: string }) {
   );
 }
 
-function OrderActions({ order, access, onChanged }: { order: AdminOrder; access: StaffAccess; onChanged: (order: AdminOrder) => void }) {
+function OrderActions({ order, access, onChanged }: Readonly<{ order: AdminOrder; access: StaffAccess; onChanged: (order: AdminOrder) => void }>) {
   const next = nextStatus(order.shipping, order.status);
   const mayAdvance = Boolean(next) && can(access, "orders.update_status") && (!next || !needsTracking(next) || can(access, "orders.edit_tracking"));
   const mayCancel = canCancel(order.status) && can(access, "orders.cancel");

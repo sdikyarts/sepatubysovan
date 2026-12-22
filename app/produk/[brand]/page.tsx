@@ -17,7 +17,7 @@ export default function GenderPage({ params }: PageProps<"/produk/[brand]">) {
   );
 }
 
-async function GenderContent({ params }: { params: PageProps<"/produk/[brand]">["params"] }) {
+async function GenderContent({ params }: Readonly<{ params: PageProps<"/produk/[brand]">["params"] }>) {
   // This segment shares its folder with product pages (/produk/[brand]/...), so it is named [brand], but here it holds a gender.
   const { brand: slug } = await params;
   const gender = genders.find((g) => g.toLowerCase() === slug);

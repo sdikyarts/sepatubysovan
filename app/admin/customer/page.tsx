@@ -22,7 +22,7 @@ export default function AdminCustomersPage({ searchParams }: PageProps<"/admin/c
   );
 }
 
-async function CustomerList({ searchParams }: { searchParams: PageProps<"/admin/customer">["searchParams"] }) {
+async function CustomerList({ searchParams }: Readonly<{ searchParams: PageProps<"/admin/customer">["searchParams"] }>) {
   const [params, staff] = await Promise.all([searchParams, getStaffSession()]);
   if (!staff || !can(staff.access, "customers.view")) return <p className={styles.state}>Role Anda tidak bisa melihat data customer.</p>;
   const q = typeof params.q === "string" ? params.q : "";

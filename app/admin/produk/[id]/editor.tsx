@@ -15,7 +15,7 @@ type Can = { edit: boolean; stock: boolean; photos: boolean; visibility: boolean
 // EU sizes offered as quick toggles; anything else can be typed in.
 const COMMON_SIZES = ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46"];
 
-export function ProductEditor({ product, can }: { product: AdminProduct; can: Can }) {
+export function ProductEditor({ product, can }: Readonly<{ product: AdminProduct; can: Can }>) {
   const router = useRouter();
   return (
     <div className={styles.stack}>
@@ -72,7 +72,7 @@ function useSave() {
   return { busy, save, view, setMessage };
 }
 
-function VisibilityPanel({ product, enabled, onSaved }: { product: AdminProduct; enabled: boolean; onSaved: () => void }) {
+function VisibilityPanel({ product, enabled, onSaved }: Readonly<{ product: AdminProduct; enabled: boolean; onSaved: () => void }>) {
   const { busy, save, view } = useSave();
   return (
     <section className={styles.panel} aria-labelledby="tampilan">
@@ -90,7 +90,7 @@ function VisibilityPanel({ product, enabled, onSaved }: { product: AdminProduct;
   );
 }
 
-function StockPanel({ product, enabled, onSaved }: { product: AdminProduct; enabled: boolean; onSaved: () => void }) {
+function StockPanel({ product, enabled, onSaved }: Readonly<{ product: AdminProduct; enabled: boolean; onSaved: () => void }>) {
   const [sizes, setSizes] = useState(product.sizes);
   const [soldOut, setSoldOut] = useState(product.soldOut ?? []);
   const [custom, setCustom] = useState("");
@@ -145,7 +145,7 @@ function StockPanel({ product, enabled, onSaved }: { product: AdminProduct; enab
   );
 }
 
-function PhotosPanel({ product, enabled, onSaved }: { product: AdminProduct; enabled: boolean; onSaved: () => void }) {
+function PhotosPanel({ product, enabled, onSaved }: Readonly<{ product: AdminProduct; enabled: boolean; onSaved: () => void }>) {
   const { busy, save, view, setMessage } = useSave();
   const [uploading, setUploading] = useState(false);
   const images = product.images;

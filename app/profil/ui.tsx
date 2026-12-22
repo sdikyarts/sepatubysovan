@@ -5,7 +5,7 @@ import shared from "../components/shared.module.css";
 import { formatIdr, type Product } from "@/lib/products";
 import styles from "../account.module.css";
 
-export function OrderItem({ product, size, quantity }: { product: Product; size: string; quantity: number }) {
+export function OrderItem({ product, size, quantity }: Readonly<{ product: Product; size: string; quantity: number }>) {
   return (
     <div className={styles.orderItem}>
       <div className={styles.thumb}>
@@ -25,7 +25,7 @@ export function OrderItem({ product, size, quantity }: { product: Product; size:
   );
 }
 
-export function Breadcrumb({ trail }: { trail: { label: string; href?: string }[] }) {
+export function Breadcrumb({ trail }: Readonly<{ trail: { label: string; href?: string }[] }>) {
   return (
     <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
       {trail.map((crumb, index) => (

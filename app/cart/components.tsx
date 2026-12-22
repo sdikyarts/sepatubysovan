@@ -25,7 +25,7 @@ export function subtotalOf(lines: Line[]) {
   return lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0);
 }
 
-export function CartShell({ crumbs, children }: { crumbs: { label: string; href?: string }[]; children: ReactNode }) {
+export function CartShell({ crumbs, children }: Readonly<{ crumbs: { label: string; href?: string }[]; children: ReactNode }>) {
   return (
     <div className={shared.page}>
       <Navbar variant="light" />
@@ -45,11 +45,11 @@ export function CartShell({ crumbs, children }: { crumbs: { label: string; href?
   );
 }
 
-export function Price({ value, size = "large" }: { value: number; size?: "large" | "small" }) {
+export function Price({ value, size = "large" }: Readonly<{ value: number; size?: "large" | "small" }>) {
   return <span className={size === "large" ? styles.priceLarge : styles.priceSmall}>IDR {formatIdr(value)}</span>;
 }
 
-export function PageTitle({ title, subtitle }: { title: string; subtitle: string }) {
+export function PageTitle({ title, subtitle }: Readonly<{ title: string; subtitle: string }>) {
   return (
     <div className={styles.titleBlock}>
       <h1>{title}</h1>
@@ -66,14 +66,14 @@ export function OrderSummary({
   showPromo = true,
   totalLabel = "Total",
   action,
-}: {
+}: Readonly<{
   lines: Line[];
   shipping: ShippingId | "pending";
   showItems?: boolean;
   showPromo?: boolean;
   totalLabel?: string;
   action?: ReactNode;
-}) {
+}>) {
   const [promo, setPromo] = useState("");
   const [promoMessage, setPromoMessage] = useState("");
   const subtotal = subtotalOf(lines);
@@ -137,7 +137,7 @@ export function OrderSummary({
   );
 }
 
-export function StepHeader({ title, editHref, active = false }: { title: string; editHref?: string; active?: boolean }) {
+export function StepHeader({ title, editHref, active = false }: Readonly<{ title: string; editHref?: string; active?: boolean }>) {
   return (
     <div className={styles.stepHeader}>
       <h2>{title}</h2>
@@ -146,7 +146,7 @@ export function StepHeader({ title, editHref, active = false }: { title: string;
   );
 }
 
-export function DetailList({ rows }: { rows: [string, string][] }) {
+export function DetailList({ rows }: Readonly<{ rows: [string, string][] }>) {
   return (
     <dl className={styles.details}>
       {rows.map(([label, value]) => (
@@ -178,7 +178,7 @@ export function addressRows(address: Address): [string, string][] {
   ];
 }
 
-export function ShippingCard({ id, selected, onSelect, wide = false }: { id: ShippingId; selected?: boolean; onSelect?: () => void; wide?: boolean }) {
+export function ShippingCard({ id, selected, onSelect, wide = false }: Readonly<{ id: ShippingId; selected?: boolean; onSelect?: () => void; wide?: boolean }>) {
   const option = shippingOptions[id];
   const content = (
     <>
@@ -196,7 +196,7 @@ export function ShippingCard({ id, selected, onSelect, wide = false }: { id: Shi
   );
 }
 
-export function PaymentLogo({ id }: { id: PaymentId }) {
+export function PaymentLogo({ id }: Readonly<{ id: PaymentId }>) {
   const method = paymentMethods.find((m) => m.id === id)!;
   return (
     <span className={styles.paymentTile} style={{ background: method.background }}>

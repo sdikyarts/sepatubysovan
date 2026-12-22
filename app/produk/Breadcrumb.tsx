@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import styles from "./produk.module.css";
 
-export default function Breadcrumb({ items }: { items: { label: string; href?: string }[] }) {
+export default function Breadcrumb({ items }: Readonly<{ items: { label: string; href?: string }[] }>) {
   return (
     <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
       {items.map((item, index) => {

@@ -16,7 +16,7 @@ const PRICE_MAX = 9_999_000;
 const SIZE_MIN = 10;
 const SIZE_MAX = 50;
 
-function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
+function FilterGroup({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
   const [open, setOpen] = useState(true);
   // Tablet and mobile (Figma 68:7071 / 68:7539): filter groups start collapsed above the results.
   useEffect(() => {
@@ -35,7 +35,7 @@ function FilterGroup({ title, children }: { title: string; children: ReactNode }
   );
 }
 
-function Checkbox({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
+function Checkbox({ label, checked, onChange }: Readonly<{ label: string; checked: boolean; onChange: () => void }>) {
   return (
     <label className={styles.checkbox}>
       <input type="checkbox" checked={checked} onChange={onChange} />
@@ -45,10 +45,10 @@ function Checkbox({ label, checked, onChange }: { label: string; checked: boolea
   );
 }
 
-function RangeSlider({ min, max, step, value, onChange, label, format }: {
+function RangeSlider({ min, max, step, value, onChange, label, format }: Readonly<{
   min: number; max: number; step: number; value: [number, number];
   onChange: (value: [number, number]) => void; label: string; format: (n: number) => string;
-}) {
+}>) {
   return (
     <div className={styles.range}>
       <div className={styles.rangeTrack}>
@@ -69,12 +69,12 @@ function toggle<T>(list: T[], item: T) {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 }
 
-export default function ProductListing({ title, query = "", gender, crumbs }: {
+export default function ProductListing({ title, query = "", gender, crumbs }: Readonly<{
   title: string;
   query?: string;
   gender?: Gender;
   crumbs: { label: string; href?: string }[];
-}) {
+}>) {
   const [selectedGenders, setGenders] = useState<string[]>(gender && gender !== "Kids" ? [gender] : []);
   const [ages, setAges] = useState<string[]>(gender === "Kids" ? ["Kids"] : []);
   const [selectedBrands, setBrands] = useState<string[]>([]);

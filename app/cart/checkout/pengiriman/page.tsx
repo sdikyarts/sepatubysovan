@@ -11,11 +11,11 @@ import { useCatalog } from "@/app/components/CatalogProvider";
 const crumbs = [{ label: "Home", href: "/" }, { label: "Cart", href: "/cart" }, { label: "Checkout" }];
 const blankAddress: Address = { street: "", province: "", city: "", district: "", postalCode: "", note: "" };
 
-function ShippingForm({ initialShipping, initialAddress, onShippingChange }: {
+function ShippingForm({ initialShipping, initialAddress, onShippingChange }: Readonly<{
   initialShipping?: ShippingId;
   initialAddress?: Address;
   onShippingChange: (id: ShippingId) => void;
-}) {
+}>) {
   const router = useRouter();
   const [shipping, setShipping] = useState<ShippingId | undefined>(initialShipping);
   const [address, setAddress] = useState<Address>(initialAddress ?? blankAddress);

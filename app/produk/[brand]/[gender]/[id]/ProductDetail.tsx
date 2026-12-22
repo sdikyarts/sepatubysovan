@@ -20,7 +20,7 @@ function withItalics(text: string) {
 }
 
 // Detail Barang and Pengiriman dan Pengembalian start collapsed.
-function Accordion({ title, children }: { title: string; children: ReactNode }) {
+function Accordion({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
   const [open, setOpen] = useState(false);
   return (
     <div className={styles.accordion}>
@@ -35,7 +35,7 @@ function Accordion({ title, children }: { title: string; children: ReactNode }) 
   );
 }
 
-export default function ProductDetail({ product, related, more }: { product: Product; related: Product[]; more: Product[] }) {
+export default function ProductDetail({ product, related, more }: Readonly<{ product: Product; related: Product[]; more: Product[] }>) {
   const cart = useCart();
   const wishlist = useWishlist();
   const available = product.sizes.filter((s) => !product.soldOut?.includes(s));

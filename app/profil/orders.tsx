@@ -88,7 +88,7 @@ export function LatestAddress() {
   return <AddressList address={address} />;
 }
 
-function AddressList({ address }: { address: NonNullable<Order["address"]> }) {
+function AddressList({ address }: Readonly<{ address: NonNullable<Order["address"]> }>) {
   const rows = [
     ["Alamat Lengkap", address.street], ["Provinsi", address.province], ["Kota/Kabupaten", address.city],
     ["Kecamatan", address.district], ["Kode Pos", address.postalCode], ["Catatan untuk Kurir", address.note || "-"],
@@ -137,7 +137,7 @@ export function OrderHistory() {
 }
 
 /** Detail Pesanan page body. `missing` renders when the order doesn't exist or isn't the user's. */
-export function OrderDetail({ orderId }: { orderId: string }) {
+export function OrderDetail({ orderId }: Readonly<{ orderId: string }>) {
   const catalog = useCatalog();
   const [state, setState] = useState<{ order: Order | null; loaded: boolean }>({ order: null, loaded: false });
   useEffect(() => {

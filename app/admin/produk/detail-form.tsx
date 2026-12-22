@@ -10,12 +10,12 @@ export function DetailForm({
   submitLabel,
   disabled = false,
   onSubmit,
-}: {
+}: Readonly<{
   initial: ProductDetailsInput;
   submitLabel: string;
   disabled?: boolean;
   onSubmit: (input: ProductDetailsInput) => Promise<string | null>; // returns an error message or null
-}) {
+}>) {
   const [values, setValues] = useState({
     name: initial.name ?? "",
     brand: initial.brand ?? "",
