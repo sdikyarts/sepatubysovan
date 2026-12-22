@@ -1,0 +1,30 @@
+name: Tests and SonarCloud
+
+on:
+  push:
+    branches: [main, staging, dev]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  test-and-analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # full history, so SonarCloud can tell which lines are new
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Fails the job if any test fails; writes coverage/lcov.info for SonarCloud.
+      - run: npm run coverage
+
+      - name: SonarCloud scan
+        uses: SonarSource/sonarqube-scan-action@v9
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
