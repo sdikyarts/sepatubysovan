@@ -20,7 +20,10 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["app/**/*.{ts,tsx}", "lib/**/*.ts"],
-      exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts"],
+      // Route entry files (pages, layouts, loading and not-found screens) are async Server
+      // Components or thin wrappers; Next.js recommends end-to-end tests for them. Keep in
+      // sync with sonar.coverage.exclusions in sonar-project.properties.
+      exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts", "app/**/page.tsx", "app/**/layout.tsx", "app/**/loading.tsx", "app/**/not-found.tsx"],
       // lcov feeds SonarCloud; text prints the table in the terminal.
       reporter: ["text", "html", "lcov"],
       reportsDirectory: "coverage",
