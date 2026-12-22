@@ -15,6 +15,9 @@ type Can = { edit: boolean; stock: boolean; photos: boolean; visibility: boolean
 // EU sizes offered as quick toggles; anything else can be typed in.
 const COMMON_SIZES = ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46"];
 
+/** EU sizes in numeric order (42 before 42.5 before 43). */
+const bySize = (a: string, b: string) => Number(a) - Number(b) || a.localeCompare(b);
+
 export function ProductEditor({ product, can }: Readonly<{ product: AdminProduct; can: Can }>) {
   const router = useRouter();
   return (
@@ -95,9 +98,9 @@ function StockPanel({ product, enabled, onSaved }: Readonly<{ product: AdminProd
   const [soldOut, setSoldOut] = useState(product.soldOut ?? []);
   const [custom, setCustom] = useState("");
   const { busy, save, view } = useSave();
-  const options = [...new Set([...COMMON_SIZES, ...sizes])].sort((a, b) => Number(a) - Number(b));
+  const options = [...new Set([...COMMON_SIZES, ...sizes])].sort(bySize);
   const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
-  const changed = sizes.join() !== product.sizes.join() || [...soldOut].sort().join() !== [...(product.soldOut ?? [])].sort().join();
+  const changed = sizes.join() !== product.sizes.join() || [...soldOut].sort(bySize).join() !== [...(product.soldOut ?? [])].sort(bySize).join();
 
   return (
     <section className={styles.panel} aria-labelledby="stok">
@@ -107,14 +110,14 @@ function StockPanel({ product, enabled, onSaved }: Readonly<{ product: AdminProd
         <fieldset className={styles.chips} aria-labelledby="sizes-label">
           {options.map((s) => (
             <button key={s} type="button" className={styles.chip} aria-pressed={sizes.includes(s)} disabled={!enabled || busy}
-              onClick={() => { setSizes((l) => toggle(l, s).sort((a, b) => Number(a) - Number(b))); setSoldOut((l) => l.filter((v) => v !== s)); }}>
+              onClick={() => { setSizes((l) => toggle(l, s).sort(bySize)); setSoldOut((l) => l.filter((v) => v !== s)); }}>
               {s}
             </button>
           ))}
         </fieldset>
       </div>
       {enabled && (
-        <form className={styles.search} onSubmit={(e) => { e.preventDefault(); const v = custom.trim(); if (v) setSizes((l) => [...new Set([...l, v])].sort((a, b) => Number(a) - Number(b))); setCustom(""); }}>
+        <form className={styles.search} onSubmit={(e) => { e.preventDefault(); const v = custom.trim(); if (v) setSizes((l) => [...new Set([...l, v])].sort(bySize)); setCustom(""); }}>
           <label htmlFor="custom-size" className={styles.searchLabel}>Ukuran lain</label>
           <input id="custom-size" value={custom} inputMode="decimal" placeholder="Contoh: 42.5" className={styles.smallInput} onChange={(e) => setCustom(e.target.value)} />
           <button type="submit" className={`${styles.buttonSecondary} ${styles.alignStart}`}>Tambah</button>
