@@ -83,7 +83,12 @@ export async function createProduct(input: ProductDetailsInput) {
   const d = cleanDetails(input);
   const base = slugify(d.name) || "produk";
   let id = base;
-  for (let n = 2; (await db.query("select 1 from products where id = $1", [id])).rowCount; n++) id = `${base}-${n}`;
+  // First free id: base, then base-2, base-3, ...
+  let n = 2;
+  while ((await db.query("select 1 from products where id = $1", [id])).rowCount) {
+    id = `${base}-${n}`;
+    n++;
+  }
   await db.query(
     `insert into products (id, brand, brand_slug, gender, name, image, images, price, old_price, sizes, details, visible, position)
      values ($1, $2, $3, $4, $5, '', '{}', $6, $7, '{40,41,42,43,44}', $8, false,

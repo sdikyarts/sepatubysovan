@@ -108,7 +108,12 @@ export async function createRole(input: { name?: string; description?: string; p
   const r = cleanRole(input);
   const base = slugify(r.name) || "role";
   let id = base;
-  for (let n = 2; await roleById(id); n++) id = `${base}-${n}`;
+  // First free id: base, then base-2, base-3, ...
+  let n = 2;
+  while (await roleById(id)) {
+    id = `${base}-${n}`;
+    n++;
+  }
   const clash = await db.query("select 1 from roles where lower(name) = lower($1)", [r.name]);
   if (clash.rowCount) throw new StaffInputError("Sudah ada role dengan nama ini.");
   await db.query("insert into roles (id, name, description, permissions) values ($1, $2, $3, $4)", [id, r.name, r.description, r.permissions]);
