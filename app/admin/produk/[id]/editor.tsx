@@ -100,6 +100,15 @@ function StockPanel({ product, enabled, onSaved }: Readonly<{ product: AdminProd
   const { busy, save, view } = useSave();
   const options = [...new Set([...COMMON_SIZES, ...sizes])].sort(bySize);
   const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
+  // Adds the typed size (if any) and always clears the field.
+  const addCustomSize = (e: React.FormEvent) => {
+    e.preventDefault();
+    const v = custom.trim();
+    if (v) {
+      setSizes((l) => [...new Set([...l, v])].sort(bySize));
+    }
+    setCustom("");
+  };
   const changed = sizes.join() !== product.sizes.join() || [...soldOut].sort(bySize).join() !== [...(product.soldOut ?? [])].sort(bySize).join();
 
   return (
@@ -117,7 +126,7 @@ function StockPanel({ product, enabled, onSaved }: Readonly<{ product: AdminProd
         </fieldset>
       </div>
       {enabled && (
-        <form className={styles.search} onSubmit={(e) => { e.preventDefault(); const v = custom.trim(); if (v) setSizes((l) => [...new Set([...l, v])].sort(bySize)); setCustom(""); }}>
+        <form className={styles.search} onSubmit={addCustomSize}>
           <label htmlFor="custom-size" className={styles.searchLabel}>Ukuran lain</label>
           <input id="custom-size" value={custom} inputMode="decimal" placeholder="Contoh: 42.5" className={styles.smallInput} onChange={(e) => setCustom(e.target.value)} />
           <button type="submit" className={`${styles.buttonSecondary} ${styles.alignStart}`}>Tambah</button>
