@@ -137,7 +137,7 @@ export default function ProductListing({ title, query = "", gender, crumbs }: Re
                 {results.map((p) => <ProductCard key={p.id} product={p} />)}
               </ul>
             ) : (
-              <p className={styles.empty} role="status">Belum ada produk yang cocok. Coba ubah filter atau kata kunci pencarian.</p>
+              <output className={styles.empty}>Belum ada produk yang cocok. Coba ubah filter atau kata kunci pencarian.</output>
             )}
           </section>
         </div>

@@ -51,11 +51,11 @@ export default function CheckoutSuccessPage() {
           <h1>Pembayaran Berhasil</h1>
           <p>Terima kasih! Pesanan Anda sudah dibayar dan sedang kami proses.</p>
         </div>
-        <div className={styles.paidBanner} role="status">
+        <output className={styles.paidBanner}>
           <strong>Pesanan Telah Dibayar</strong>
           <span>Pembayaran Anda sudah kami terima. Pesanan akan dikirim dalam {checkout.shipping === "pickup" ? "waktu dekat" : `${checkout.shipping === "express" ? "1-2" : "2-4"} hari kerja`}.</span>
           <em>Lunas</em>
-        </div>
+        </output>
         <div className={styles.step}>
           <div className={styles.stepHeader}><h2>1. Detail Pesanan</h2></div>
           <dl className={styles.details}>

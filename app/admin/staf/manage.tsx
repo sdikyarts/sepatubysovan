@@ -24,7 +24,7 @@ function useAction() {
     return result.ok;
   };
   const view = message && (
-    <p className={message.kind === "error" ? styles.error : styles.success} role={message.kind === "error" ? "alert" : "status"}>{message.text}</p>
+    (message.kind === "error" ? <p className={styles.error} role="alert">{message.text}</p> : <output className={styles.success}>{message.text}</output>)
   );
   return { busy, run, view };
 }
@@ -64,13 +64,13 @@ export function StaffPanel({ members, roles, meId, meIsOwner }: Readonly<{ membe
                 <td>{formatDate(m.createdAt)}<span className={styles.sub}>{m.addedBy ? `oleh ${m.addedBy}` : "lewat skrip"}</span></td>
                 <td>
                   {confirmRemove === m.userId ? (
-                    <div className={styles.buttonRow} role="group" aria-label={`Konfirmasi cabut akses ${m.name}`}>
+                    <fieldset className={styles.buttonRow} aria-label={`Konfirmasi cabut akses ${m.name}`}>
                       <button type="button" className={styles.buttonDanger} disabled={busy}
                         onClick={async () => { if (await run(() => removeStaffAction(m.userId), `Akses ${m.name} dicabut.`)) setConfirmRemove(null); }}>
                         Ya, cabut
                       </button>
                       <button type="button" className={styles.buttonSecondary} disabled={busy} onClick={() => setConfirmRemove(null)}>Batal</button>
-                    </div>
+                    </fieldset>
                   ) : (
                     <button type="button" className={styles.linkButton} disabled={busy || locked} onClick={() => setConfirmRemove(m.userId)}>
                       Cabut akses

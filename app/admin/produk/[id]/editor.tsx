@@ -67,7 +67,7 @@ function useSave() {
     return result.ok;
   };
   const view = message && (
-    <p className={message.kind === "error" ? styles.error : styles.success} role={message.kind === "error" ? "alert" : "status"}>{message.text}</p>
+    (message.kind === "error" ? <p className={styles.error} role="alert">{message.text}</p> : <output className={styles.success}>{message.text}</output>)
   );
   return { busy, save, view, setMessage };
 }
@@ -104,14 +104,14 @@ function StockPanel({ product, enabled, onSaved }: Readonly<{ product: AdminProd
       <h2 id="stok">Ukuran dan Stok</h2>
       <div className={styles.field}>
         <span id="sizes-label" className={styles.labelText}>Ukuran dijual (EU)</span>
-        <div className={styles.chips} role="group" aria-labelledby="sizes-label">
+        <fieldset className={styles.chips} aria-labelledby="sizes-label">
           {options.map((s) => (
             <button key={s} type="button" className={styles.chip} aria-pressed={sizes.includes(s)} disabled={!enabled || busy}
               onClick={() => { setSizes((l) => toggle(l, s).sort((a, b) => Number(a) - Number(b))); setSoldOut((l) => l.filter((v) => v !== s)); }}>
               {s}
             </button>
           ))}
-        </div>
+        </fieldset>
       </div>
       {enabled && (
         <form className={styles.search} onSubmit={(e) => { e.preventDefault(); const v = custom.trim(); if (v) setSizes((l) => [...new Set([...l, v])].sort((a, b) => Number(a) - Number(b))); setCustom(""); }}>
@@ -123,7 +123,7 @@ function StockPanel({ product, enabled, onSaved }: Readonly<{ product: AdminProd
       <div className={styles.field}>
         <span id="soldout-label" className={styles.labelText}>Ukuran habis</span>
         <span className={styles.hint}>Ukuran habis tetap tampil tapi tidak bisa dibeli.</span>
-        <div className={styles.chips} role="group" aria-labelledby="soldout-label">
+        <fieldset className={styles.chips} aria-labelledby="soldout-label">
           {sizes.map((s) => (
             <button key={s} type="button" className={styles.chip} data-soldout={soldOut.includes(s)} aria-pressed={soldOut.includes(s)}
               aria-label={`Ukuran ${s} ${soldOut.includes(s) ? "habis" : "tersedia"}`} disabled={!enabled || busy}
@@ -131,7 +131,7 @@ function StockPanel({ product, enabled, onSaved }: Readonly<{ product: AdminProd
               {s}
             </button>
           ))}
-        </div>
+        </fieldset>
       </div>
       {enabled && (
         <button type="button" className={`${styles.button} ${styles.alignStart}`} disabled={busy || !changed}

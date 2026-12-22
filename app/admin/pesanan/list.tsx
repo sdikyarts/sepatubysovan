@@ -56,7 +56,7 @@ export function OrdersList() {
   return (
     <>
       <div className={styles.toolbar}>
-        <div className={styles.tabs} role="group" aria-label="Filter status">
+        <fieldset className={styles.tabs} aria-label="Filter status">
           <button type="button" aria-pressed={!status} onClick={() => setParams({ status: "" })}>
             Semua {total !== null && <span>{total}</span>}
           </button>
@@ -65,7 +65,7 @@ export function OrdersList() {
               {s} {data && <span>{data.counts[s]}</span>}
             </button>
           ))}
-        </div>
+        </fieldset>
         <form
           className={styles.search}
           role="search"

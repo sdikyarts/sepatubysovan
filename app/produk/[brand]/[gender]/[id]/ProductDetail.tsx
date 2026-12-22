@@ -131,9 +131,9 @@ export default function ProductDetail({ product, related, more }: Readonly<{ pro
                 </button>
               </div>
               {added && (
-                <p className={styles.addedNote} role="status">
+                <output className={styles.addedNote}>
                   Ditambahkan ke cart. <Link href="/cart">Lihat cart</Link>
-                </p>
+                </output>
               )}
             </div>
 

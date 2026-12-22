@@ -74,7 +74,7 @@ export function DetailForm({
           <span id="specs-label" className={styles.labelText}>Detail Barang</span>
           <span className={styles.hint}>Tampil di halaman produk. Apit kata dengan _garis bawah_ untuk huruf miring.</span>
         </div>
-        <div className={styles.form} role="group" aria-labelledby="specs-label">
+        <fieldset className={styles.form} aria-labelledby="specs-label">
           {details.map(([label, value], i) => (
             <div key={i} className={styles.specRow}>
               <input aria-label={`Label baris ${i + 1}`} value={label} maxLength={60} placeholder="Label, contoh: Warna"
@@ -89,13 +89,13 @@ export function DetailForm({
             onClick={() => setDetails((d) => [...d, ["", ""]])}>
             Tambah baris
           </button>
-        </div>
+        </fieldset>
 
         <button type="submit" className={`${styles.button} ${styles.alignStart}`}>
           {busy ? "Menyimpan..." : submitLabel}
         </button>
       </fieldset>
-      {message && <p className={message.kind === "error" ? styles.error : styles.success} role={message.kind === "error" ? "alert" : "status"}>{message.text}</p>}
+      {message && (message.kind === "error" ? <p className={styles.error} role="alert">{message.text}</p> : <output className={styles.success}>{message.text}</output>)}
     </form>
   );
 }

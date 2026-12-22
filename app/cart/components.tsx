@@ -110,7 +110,7 @@ export function OrderSummary({
         }}>
           <input aria-label="Kode Promo" placeholder="Kode Promo" value={promo} onChange={(event) => { setPromo(event.target.value); setPromoMessage(""); }} />
           <button type="submit" className={styles.primaryButton}>Apply Kode</button>
-          {promoMessage && <p role="status" className={styles.promoMessage}>{promoMessage}</p>}
+          {promoMessage && <output className={styles.promoMessage}>{promoMessage}</output>}
         </form>
       )}
       <dl className={styles.totals}>

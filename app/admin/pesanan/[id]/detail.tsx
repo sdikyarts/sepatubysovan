@@ -239,7 +239,7 @@ function OrderActions({ order, access, onChanged }: Readonly<{ order: AdminOrder
         </button>
       )}
       {mayCancel && confirmCancel && (
-        <div className={styles.stack} role="group" aria-label="Konfirmasi pembatalan">
+        <fieldset className={styles.stack} aria-label="Konfirmasi pembatalan">
           <p>Batalkan pesanan {order.id}? Customer akan melihat status Dibatalkan.</p>
           <div className={styles.buttonRow}>
             <button type="button" className={styles.buttonDanger} disabled={busy} onClick={() => void changeStatus("Dibatalkan")}>
@@ -249,7 +249,7 @@ function OrderActions({ order, access, onChanged }: Readonly<{ order: AdminOrder
               Jangan batalkan
             </button>
           </div>
-        </div>
+        </fieldset>
       )}
 
       {error && <p className={styles.error} role="alert">{error}</p>}
