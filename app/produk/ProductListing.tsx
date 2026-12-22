@@ -75,9 +75,9 @@ export default function ProductListing({ title, query = "", gender, crumbs }: Re
   gender?: Gender;
   crumbs: { label: string; href?: string }[];
 }>) {
-  const [selectedGenders, setGenders] = useState<string[]>(gender && gender !== "Kids" ? [gender] : []);
+  const [selectedGenders, setSelectedGenders] = useState<string[]>(gender && gender !== "Kids" ? [gender] : []);
   const [ages, setAges] = useState<string[]>(gender === "Kids" ? ["Kids"] : []);
-  const [selectedBrands, setBrands] = useState<string[]>([]);
+  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [price, setPrice] = useState<[number, number]>([PRICE_MIN, PRICE_MAX]);
   const [size, setSize] = useState<[number, number]>([SIZE_MIN, SIZE_MAX]);
   const catalog = useCatalog();
@@ -102,7 +102,7 @@ export default function ProductListing({ title, query = "", gender, crumbs }: Re
             <FilterGroup title="Gender">
               <div className={styles.options}>
                 {(["Men", "Women", "Unisex"] as const).map((g) => (
-                  <Checkbox key={g} label={g} checked={selectedGenders.includes(g)} onChange={() => setGenders(toggle(selectedGenders, g))} />
+                  <Checkbox key={g} label={g} checked={selectedGenders.includes(g)} onChange={() => setSelectedGenders(toggle(selectedGenders, g))} />
                 ))}
               </div>
             </FilterGroup>
@@ -116,7 +116,7 @@ export default function ProductListing({ title, query = "", gender, crumbs }: Re
             <FilterGroup title="Brand">
               <div className={styles.options}>
                 {brands.map((b) => (
-                  <Checkbox key={b} label={b} checked={selectedBrands.includes(b)} onChange={() => setBrands(toggle(selectedBrands, b))} />
+                  <Checkbox key={b} label={b} checked={selectedBrands.includes(b)} onChange={() => setSelectedBrands(toggle(selectedBrands, b))} />
                 ))}
               </div>
             </FilterGroup>
