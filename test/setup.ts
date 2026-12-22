@@ -4,5 +4,5 @@ import { afterEach } from "vitest";
 // Unmount rendered components and clear saved cart/wishlist between tests.
 afterEach(() => {
   cleanup();
-  window.localStorage.clear();
+  if (typeof window !== "undefined") window.localStorage.clear(); // node-environment tests have no window
 });

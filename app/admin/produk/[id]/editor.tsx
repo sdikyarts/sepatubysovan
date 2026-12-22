@@ -101,7 +101,7 @@ function StockPanel({ product, enabled, onSaved }: Readonly<{ product: AdminProd
   const options = [...new Set([...COMMON_SIZES, ...sizes])].sort(bySize);
   const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
   // Adds the typed size (if any) and always clears the field.
-  const addCustomSize = (e: React.FormEvent) => {
+  const addCustomSize = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const v = custom.trim();
     if (v) {
