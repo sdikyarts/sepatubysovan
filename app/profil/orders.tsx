@@ -38,7 +38,10 @@ function statusClass(status: OrderStatus) {
 export function useOrders() {
   const [orders, setOrders] = useState<Order[] | null>(null);
   useEffect(() => {
-    fetch("/api/orders").then((r) => (r.ok ? r.json() : { orders: [] })).then((d) => setOrders(d.orders));
+    fetch("/api/orders")
+      .then((r) => (r.ok ? r.json() : { orders: [] }))
+      .then((d) => setOrders(d.orders))
+      .catch(() => setOrders([])); // offline: same as no orders, instead of loading forever
   }, []);
   return orders; // null while loading
 }
@@ -146,7 +149,8 @@ export function OrderDetail({ orderId }: Readonly<{ orderId: string }>) {
   useEffect(() => {
     fetch(`/api/orders/${encodeURIComponent(orderId)}`)
       .then((r) => (r.ok ? r.json() : { order: null }))
-      .then((d) => setState({ order: d.order, loaded: true }));
+      .then((d) => setState({ order: d.order, loaded: true }))
+      .catch(() => setState({ order: null, loaded: true })); // offline: show the not-found state
   }, [orderId]);
 
   if (!state.loaded) return null;
