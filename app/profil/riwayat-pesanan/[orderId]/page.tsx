@@ -16,7 +16,7 @@ export default function OrderDetailPage({ params }: PageProps<"/profil/riwayat-p
   );
 }
 
-async function OrderDetailPageContent({ params }: { params: PageProps<"/profil/riwayat-pesanan/[orderId]">["params"] }) {
+async function OrderDetailPageContent({ params }: Readonly<{ params: PageProps<"/profil/riwayat-pesanan/[orderId]">["params"] }>) {
   const { orderId } = await params;
   return (
     <div className={shared.page}>

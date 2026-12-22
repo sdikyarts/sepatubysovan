@@ -6,7 +6,7 @@ import styles from "./shared.module.css";
 import WishToggle from "./WishToggle";
 
 // `actions` renders below the card (e.g. the wishlist page's "Tambah ke Cart").
-export default function ProductCard({ product, actions }: { product: Product; actions?: ReactNode }) {
+export default function ProductCard({ product, actions }: Readonly<{ product: Product; actions?: ReactNode }>) {
   return (
     <li className={styles.product}>
       <Link href={productHref(product)}>

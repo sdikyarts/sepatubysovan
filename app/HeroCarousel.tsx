@@ -70,11 +70,11 @@ export default function HeroCarousel() {
         <Link href={slide.href} className={styles.heroButton}>Belanja Sekarang</Link>
       </div>
       <div className={styles.heroControls}>
-        <div className={styles.heroDots} role="group" aria-label="Pilih koleksi">
+        <fieldset className={styles.heroDots} aria-label="Pilih koleksi">
           {SLIDES.map((s, i) => (
             <button key={s.id} type="button" aria-label={s.title} aria-pressed={i === index} onClick={() => setIndex(i)} />
           ))}
-        </div>
+        </fieldset>
         {!reducedMotion && (
           <button type="button" className={styles.heroPause} onClick={() => setPaused((p) => !p)}>
             {paused ? "Putar" : "Jeda"}

@@ -24,12 +24,12 @@ function useAction() {
     return result.ok;
   };
   const view = message && (
-    <p className={message.kind === "error" ? styles.error : styles.success} role={message.kind === "error" ? "alert" : "status"}>{message.text}</p>
+    (message.kind === "error" ? <p className={styles.error} role="alert">{message.text}</p> : <output className={styles.success}>{message.text}</output>)
   );
   return { busy, run, view };
 }
 
-export function StaffPanel({ members, roles, meId, meIsOwner }: { members: StaffMember[]; roles: Role[]; meId: string; meIsOwner: boolean }) {
+export function StaffPanel({ members, roles, meId, meIsOwner }: Readonly<{ members: StaffMember[]; roles: Role[]; meId: string; meIsOwner: boolean }>) {
   const { busy, run, view } = useAction();
   const [email, setEmail] = useState("");
   const assignable = roles.filter((r) => meIsOwner || !r.isOwner); // only Owners hand out Owner
@@ -64,13 +64,13 @@ export function StaffPanel({ members, roles, meId, meIsOwner }: { members: Staff
                 <td>{formatDate(m.createdAt)}<span className={styles.sub}>{m.addedBy ? `oleh ${m.addedBy}` : "lewat skrip"}</span></td>
                 <td>
                   {confirmRemove === m.userId ? (
-                    <div className={styles.buttonRow} role="group" aria-label={`Konfirmasi cabut akses ${m.name}`}>
+                    <fieldset className={styles.buttonRow} aria-label={`Konfirmasi cabut akses ${m.name}`}>
                       <button type="button" className={styles.buttonDanger} disabled={busy}
                         onClick={async () => { if (await run(() => removeStaffAction(m.userId), `Akses ${m.name} dicabut.`)) setConfirmRemove(null); }}>
                         Ya, cabut
                       </button>
                       <button type="button" className={styles.buttonSecondary} disabled={busy} onClick={() => setConfirmRemove(null)}>Batal</button>
-                    </div>
+                    </fieldset>
                   ) : (
                     <button type="button" className={styles.linkButton} disabled={busy || locked} onClick={() => setConfirmRemove(m.userId)}>
                       Cabut akses
@@ -108,7 +108,7 @@ export function StaffPanel({ members, roles, meId, meIsOwner }: { members: Staff
   );
 }
 
-export function RolesPanel({ roles }: { roles: Role[] }) {
+export function RolesPanel({ roles }: Readonly<{ roles: Role[] }>) {
   const [creating, setCreating] = useState(false);
   return (
     <section className={styles.panel} aria-labelledby="role">
@@ -124,7 +124,7 @@ export function RolesPanel({ roles }: { roles: Role[] }) {
   );
 }
 
-function RoleItem({ role }: { role: Role }) {
+function RoleItem({ role }: Readonly<{ role: Role }>) {
   const [editing, setEditing] = useState(false);
   const { busy, run, view } = useAction();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -158,12 +158,13 @@ function RoleItem({ role }: { role: Role }) {
   );
 }
 
-function RoleEditor({ role, onDone }: { role?: Role; onDone: () => void }) {
+function RoleEditor({ role, onDone }: Readonly<{ role?: Role; onDone: () => void }>) {
   const { busy, run, view } = useAction();
   const [name, setName] = useState(role?.name ?? "");
   const [description, setDescription] = useState(role?.description ?? "");
   const [permissions, setPermissions] = useState<Permission[]>(role?.permissions ?? []);
   const prefix = role ? `role-${role.id}` : "role-new";
+  const idleLabel = role ? "Simpan role" : "Buat role";
   const toggle = (p: Permission) => setPermissions((list) => (list.includes(p) ? list.filter((x) => x !== p) : [...list, p]));
 
   return (
@@ -206,7 +207,7 @@ function RoleEditor({ role, onDone }: { role?: Role; onDone: () => void }) {
         <p className={styles.hint}>Role ini bisa mengatur staf dan role, tapi tetap tidak bisa memberi atau mencabut role Owner.</p>
       )}
       <div className={styles.buttonRow}>
-        <button type="submit" className={`${styles.button} ${styles.alignStart}`} disabled={busy}>{busy ? "Menyimpan..." : role ? "Simpan role" : "Buat role"}</button>
+        <button type="submit" className={`${styles.button} ${styles.alignStart}`} disabled={busy}>{busy ? "Menyimpan..." : idleLabel}</button>
         <button type="button" className={`${styles.buttonSecondary} ${styles.alignStart}`} disabled={busy} onClick={onDone}>Batal</button>
       </div>
       {view}

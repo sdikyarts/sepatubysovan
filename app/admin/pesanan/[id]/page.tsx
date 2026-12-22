@@ -11,7 +11,7 @@ export default function AdminOrderPage({ params }: PageProps<"/admin/pesanan/[id
   );
 }
 
-async function AdminOrderContent({ params }: { params: PageProps<"/admin/pesanan/[id]">["params"] }) {
+async function AdminOrderContent({ params }: Readonly<{ params: PageProps<"/admin/pesanan/[id]">["params"] }>) {
   const { id } = await params;
   return <OrderDetail id={id} />;
 }

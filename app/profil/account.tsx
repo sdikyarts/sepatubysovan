@@ -12,7 +12,10 @@ export function useAccount() {
   const userId = session?.user.id;
   useEffect(() => {
     if (!userId) return;
-    fetch("/api/profile").then((r) => (r.ok ? r.json() : { phone: null })).then((d) => setPhone(d.phone));
+    fetch("/api/profile")
+      .then((r) => (r.ok ? r.json() : { phone: null }))
+      .then((d) => setPhone(d.phone))
+      .catch(() => setPhone(null)); // offline: show the profile without a phone number
   }, [userId]);
   return { user: session?.user, phone, isPending };
 }

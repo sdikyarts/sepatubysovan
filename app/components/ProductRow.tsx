@@ -8,7 +8,7 @@ import styles from "./shared.module.css";
  * wrap below it are hidden visually, so they're made `inert` here too (no Tab stop, not
  * read by screen readers). Re-checked whenever the row's width changes.
  */
-export default function ProductRow({ children }: { children: ReactNode }) {
+export default function ProductRow({ children }: Readonly<{ children: ReactNode }>) {
   const ref = useRef<HTMLUListElement>(null);
 
   useEffect(() => {

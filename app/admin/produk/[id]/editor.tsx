@@ -15,7 +15,10 @@ type Can = { edit: boolean; stock: boolean; photos: boolean; visibility: boolean
 // EU sizes offered as quick toggles; anything else can be typed in.
 const COMMON_SIZES = ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46"];
 
-export function ProductEditor({ product, can }: { product: AdminProduct; can: Can }) {
+/** EU sizes in numeric order (42 before 42.5 before 43). */
+const bySize = (a: string, b: string) => Number(a) - Number(b) || a.localeCompare(b);
+
+export function ProductEditor({ product, can }: Readonly<{ product: AdminProduct; can: Can }>) {
   const router = useRouter();
   return (
     <div className={styles.stack}>
@@ -67,12 +70,12 @@ function useSave() {
     return result.ok;
   };
   const view = message && (
-    <p className={message.kind === "error" ? styles.error : styles.success} role={message.kind === "error" ? "alert" : "status"}>{message.text}</p>
+    (message.kind === "error" ? <p className={styles.error} role="alert">{message.text}</p> : <output className={styles.success}>{message.text}</output>)
   );
   return { busy, save, view, setMessage };
 }
 
-function VisibilityPanel({ product, enabled, onSaved }: { product: AdminProduct; enabled: boolean; onSaved: () => void }) {
+function VisibilityPanel({ product, enabled, onSaved }: Readonly<{ product: AdminProduct; enabled: boolean; onSaved: () => void }>) {
   const { busy, save, view } = useSave();
   return (
     <section className={styles.panel} aria-labelledby="tampilan">
@@ -90,31 +93,40 @@ function VisibilityPanel({ product, enabled, onSaved }: { product: AdminProduct;
   );
 }
 
-function StockPanel({ product, enabled, onSaved }: { product: AdminProduct; enabled: boolean; onSaved: () => void }) {
+function StockPanel({ product, enabled, onSaved }: Readonly<{ product: AdminProduct; enabled: boolean; onSaved: () => void }>) {
   const [sizes, setSizes] = useState(product.sizes);
   const [soldOut, setSoldOut] = useState(product.soldOut ?? []);
   const [custom, setCustom] = useState("");
   const { busy, save, view } = useSave();
-  const options = [...new Set([...COMMON_SIZES, ...sizes])].sort((a, b) => Number(a) - Number(b));
+  const options = [...new Set([...COMMON_SIZES, ...sizes])].sort(bySize);
   const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
-  const changed = sizes.join() !== product.sizes.join() || [...soldOut].sort().join() !== [...(product.soldOut ?? [])].sort().join();
+  // Adds the typed size (if any) and always clears the field.
+  const addCustomSize = (e: React.FormEvent) => {
+    e.preventDefault();
+    const v = custom.trim();
+    if (v) {
+      setSizes((l) => [...new Set([...l, v])].sort(bySize));
+    }
+    setCustom("");
+  };
+  const changed = sizes.join() !== product.sizes.join() || [...soldOut].sort(bySize).join() !== [...(product.soldOut ?? [])].sort(bySize).join();
 
   return (
     <section className={styles.panel} aria-labelledby="stok">
       <h2 id="stok">Ukuran dan Stok</h2>
       <div className={styles.field}>
         <span id="sizes-label" className={styles.labelText}>Ukuran dijual (EU)</span>
-        <div className={styles.chips} role="group" aria-labelledby="sizes-label">
+        <fieldset className={styles.chips} aria-labelledby="sizes-label">
           {options.map((s) => (
             <button key={s} type="button" className={styles.chip} aria-pressed={sizes.includes(s)} disabled={!enabled || busy}
-              onClick={() => { setSizes((l) => toggle(l, s).sort((a, b) => Number(a) - Number(b))); setSoldOut((l) => l.filter((v) => v !== s)); }}>
+              onClick={() => { setSizes((l) => toggle(l, s).sort(bySize)); setSoldOut((l) => l.filter((v) => v !== s)); }}>
               {s}
             </button>
           ))}
-        </div>
+        </fieldset>
       </div>
       {enabled && (
-        <form className={styles.search} onSubmit={(e) => { e.preventDefault(); const v = custom.trim(); if (v) setSizes((l) => [...new Set([...l, v])].sort((a, b) => Number(a) - Number(b))); setCustom(""); }}>
+        <form className={styles.search} onSubmit={addCustomSize}>
           <label htmlFor="custom-size" className={styles.searchLabel}>Ukuran lain</label>
           <input id="custom-size" value={custom} inputMode="decimal" placeholder="Contoh: 42.5" className={styles.smallInput} onChange={(e) => setCustom(e.target.value)} />
           <button type="submit" className={`${styles.buttonSecondary} ${styles.alignStart}`}>Tambah</button>
@@ -123,7 +135,7 @@ function StockPanel({ product, enabled, onSaved }: { product: AdminProduct; enab
       <div className={styles.field}>
         <span id="soldout-label" className={styles.labelText}>Ukuran habis</span>
         <span className={styles.hint}>Ukuran habis tetap tampil tapi tidak bisa dibeli.</span>
-        <div className={styles.chips} role="group" aria-labelledby="soldout-label">
+        <fieldset className={styles.chips} aria-labelledby="soldout-label">
           {sizes.map((s) => (
             <button key={s} type="button" className={styles.chip} data-soldout={soldOut.includes(s)} aria-pressed={soldOut.includes(s)}
               aria-label={`Ukuran ${s} ${soldOut.includes(s) ? "habis" : "tersedia"}`} disabled={!enabled || busy}
@@ -131,7 +143,7 @@ function StockPanel({ product, enabled, onSaved }: { product: AdminProduct; enab
               {s}
             </button>
           ))}
-        </div>
+        </fieldset>
       </div>
       {enabled && (
         <button type="button" className={`${styles.button} ${styles.alignStart}`} disabled={busy || !changed}
@@ -145,7 +157,7 @@ function StockPanel({ product, enabled, onSaved }: { product: AdminProduct; enab
   );
 }
 
-function PhotosPanel({ product, enabled, onSaved }: { product: AdminProduct; enabled: boolean; onSaved: () => void }) {
+function PhotosPanel({ product, enabled, onSaved }: Readonly<{ product: AdminProduct; enabled: boolean; onSaved: () => void }>) {
   const { busy, save, view, setMessage } = useSave();
   const [uploading, setUploading] = useState(false);
   const images = product.images;

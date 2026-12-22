@@ -45,7 +45,7 @@ export default function Home() {
                   {items.map((product) => <ProductCard key={product.id} product={product} />)}
                 </ProductRow>
               ) : (
-                <p role="status">Tidak ada produk yang cocok dengan “{query.trim()}”.</p>
+                <output>Tidak ada produk yang cocok dengan “{query.trim()}”.</output>
               )}
             </section>
           );

@@ -20,6 +20,12 @@ function formatPaidAt(iso: string) {
   return `${day}, ${time} WIB`;
 }
 
+/** When the order arrives: pickup is soon; express takes 1-2 working days, other couriers 2-4. */
+function deliveryTime(shipping?: string) {
+  if (shipping === "pickup") return "waktu dekat";
+  return shipping === "express" ? "1-2 hari kerja" : "2-4 hari kerja";
+}
+
 export default function CheckoutSuccessPage() {
   const catalog = useCatalog();
   const checkout = useCheckout();
@@ -51,11 +57,11 @@ export default function CheckoutSuccessPage() {
           <h1>Pembayaran Berhasil</h1>
           <p>Terima kasih! Pesanan Anda sudah dibayar dan sedang kami proses.</p>
         </div>
-        <div className={styles.paidBanner} role="status">
+        <output className={styles.paidBanner}>
           <strong>Pesanan Telah Dibayar</strong>
-          <span>Pembayaran Anda sudah kami terima. Pesanan akan dikirim dalam {checkout.shipping === "pickup" ? "waktu dekat" : `${checkout.shipping === "express" ? "1-2" : "2-4"} hari kerja`}.</span>
+          <span>Pembayaran Anda sudah kami terima. Pesanan akan dikirim dalam {deliveryTime(checkout.shipping)}.</span>
           <em>Lunas</em>
-        </div>
+        </output>
         <div className={styles.step}>
           <div className={styles.stepHeader}><h2>1. Detail Pesanan</h2></div>
           <dl className={styles.details}>

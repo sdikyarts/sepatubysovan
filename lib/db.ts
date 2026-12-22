@@ -10,3 +10,8 @@ export const db =
   new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
 
 if (process.env.NODE_ENV !== "production") globalForDb.pgPool = db;
+
+/** ILIKE pattern matching `text` anywhere, with \, % and _ escaped so they match literally. */
+export function containsPattern(text: string) {
+  return "%" + text.replace(/[\\%_]/g, (c) => "\\" + c) + "%";
+}

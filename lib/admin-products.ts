@@ -10,6 +10,12 @@ import { s3 } from "@/lib/storage";
 
 export class ProductInputError extends Error {}
 
+/** Uploaded photos, or the original catalogue image when none are uploaded yet. */
+function photoList(images: string[], image: string | null) {
+  if (images.length) return images;
+  return image ? [image] : [];
+}
+
 export const PHOTO_BUCKET = "product-photos"; // public_read (neon.ts)
 const PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
@@ -17,7 +23,7 @@ const GENDERS = ["Men", "Women", "Unisex"] as const;
 const SIZE_PATTERN = /^\d{2}(\.5)?$/; // EU sizes: 36, 42, 42.5
 
 export const slugify = (text: string) =>
-  text.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+  text.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-/, "").replace(/-$/, "") /* runs already collapsed to one dash */.slice(0, 60);
 
 /** Public URL of a photo in this branch's bucket. */
 export const photoUrl = (key: string) => `${process.env.AWS_ENDPOINT_URL_S3}/${PHOTO_BUCKET}/${key}`;
@@ -63,7 +69,7 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
   );
   return rows.map((r) => ({
     id: r.id, brand: r.brand, brandSlug: r.brand_slug, gender: r.gender, name: r.name, image: r.image,
-    images: r.images.length ? r.images : r.image ? [r.image] : [], price: r.price, oldPrice: r.old_price, sizes: r.sizes,
+    images: photoList(r.images, r.image), price: r.price, oldPrice: r.old_price, sizes: r.sizes,
     soldOut: r.sold_out, details: r.details, visible: r.visible, position: r.position, updatedAt: r.updated_at.toISOString(),
   }));
 }
@@ -77,7 +83,12 @@ export async function createProduct(input: ProductDetailsInput) {
   const d = cleanDetails(input);
   const base = slugify(d.name) || "produk";
   let id = base;
-  for (let n = 2; (await db.query("select 1 from products where id = $1", [id])).rowCount; n++) id = `${base}-${n}`;
+  // First free id: base, then base-2, base-3, ...
+  let n = 2;
+  while ((await db.query("select 1 from products where id = $1", [id])).rowCount) {
+    id = `${base}-${n}`;
+    n++;
+  }
   await db.query(
     `insert into products (id, brand, brand_slug, gender, name, image, images, price, old_price, sizes, details, visible, position)
      values ($1, $2, $3, $4, $5, '', '{}', $6, $7, '{40,41,42,43,44}', $8, false,

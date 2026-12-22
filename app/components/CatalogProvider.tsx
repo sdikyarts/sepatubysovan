@@ -7,7 +7,7 @@ import type { Product } from "@/lib/products";
 // Filled once by the root layout from the cached Postgres catalogue (lib/catalog.ts).
 const CatalogContext = createContext<Product[]>([]);
 
-export function CatalogProvider({ products, children }: { products: Product[]; children: ReactNode }) {
+export function CatalogProvider({ products, children }: Readonly<{ products: Product[]; children: ReactNode }>) {
   return <CatalogContext.Provider value={products}>{children}</CatalogContext.Provider>;
 }
 

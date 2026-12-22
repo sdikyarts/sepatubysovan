@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ProductDetailsInput } from "@/lib/admin-products";
 import styles from "../admin.module.css";
 
@@ -10,12 +10,12 @@ export function DetailForm({
   submitLabel,
   disabled = false,
   onSubmit,
-}: {
+}: Readonly<{
   initial: ProductDetailsInput;
   submitLabel: string;
   disabled?: boolean;
   onSubmit: (input: ProductDetailsInput) => Promise<string | null>; // returns an error message or null
-}) {
+}>) {
   const [values, setValues] = useState({
     name: initial.name ?? "",
     brand: initial.brand ?? "",
@@ -23,7 +23,12 @@ export function DetailForm({
     price: String(initial.price ?? ""),
     oldPrice: String(initial.oldPrice ?? ""),
   });
-  const [details, setDetails] = useState<[string, string][]>(initial.details ?? []);
+  // Each spec row gets its own id so React keeps rows straight when one is deleted.
+  const nextRowId = useRef(0);
+  const newRow = (label = "", value = "") => ({ id: nextRowId.current++, label, value });
+  const [details, setDetails] = useState(() => (initial.details ?? []).map(([label, value]) => newRow(label, value)));
+  const updateRow = (id: number, change: Partial<{ label: string; value: string }>) =>
+    setDetails((rows) => rows.map((row) => (row.id === id ? { ...row, ...change } : row)));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
   const set = (key: keyof typeof values) => (event: { target: { value: string } }) => setValues((v) => ({ ...v, [key]: event.target.value }));
@@ -35,7 +40,7 @@ export function DetailForm({
         event.preventDefault();
         setBusy(true);
         setMessage(null);
-        const error = await onSubmit({ ...values, price: values.price.replace(/\D/g, ""), oldPrice: values.oldPrice.replace(/\D/g, ""), details });
+        const error = await onSubmit({ ...values, price: values.price.replace(/\D/g, ""), oldPrice: values.oldPrice.replace(/\D/g, ""), details: details.map((row): [string, string] => [row.label, row.value]) });
         setBusy(false);
         setMessage(error ? { kind: "error", text: error } : { kind: "success", text: "Tersimpan." });
       }}
@@ -74,28 +79,28 @@ export function DetailForm({
           <span id="specs-label" className={styles.labelText}>Detail Barang</span>
           <span className={styles.hint}>Tampil di halaman produk. Apit kata dengan _garis bawah_ untuk huruf miring.</span>
         </div>
-        <div className={styles.form} role="group" aria-labelledby="specs-label">
-          {details.map(([label, value], i) => (
-            <div key={i} className={styles.specRow}>
-              <input aria-label={`Label baris ${i + 1}`} value={label} maxLength={60} placeholder="Label, contoh: Warna"
-                onChange={(e) => setDetails((d) => d.map((row, j) => (j === i ? [e.target.value, row[1]] : row)))} />
-              <input aria-label={`Isi baris ${i + 1}`} value={value} maxLength={200} placeholder="Isi, contoh: Black, Gold"
-                onChange={(e) => setDetails((d) => d.map((row, j) => (j === i ? [row[0], e.target.value] : row)))} />
+        <fieldset className={styles.form} aria-labelledby="specs-label">
+          {details.map((row, i) => (
+            <div key={row.id} className={styles.specRow}>
+              <input aria-label={`Label baris ${i + 1}`} value={row.label} maxLength={60} placeholder="Label, contoh: Warna"
+                onChange={(e) => updateRow(row.id, { label: e.target.value })} />
+              <input aria-label={`Isi baris ${i + 1}`} value={row.value} maxLength={200} placeholder="Isi, contoh: Black, Gold"
+                onChange={(e) => updateRow(row.id, { value: e.target.value })} />
               <button type="button" className={styles.iconButton} aria-label={`Hapus baris ${i + 1}`}
-                onClick={() => setDetails((d) => d.filter((_, j) => j !== i))}>×</button>
+                onClick={() => setDetails((rows) => rows.filter((r) => r.id !== row.id))}>×</button>
             </div>
           ))}
           <button type="button" className={`${styles.buttonSecondary} ${styles.alignStart}`}
-            onClick={() => setDetails((d) => [...d, ["", ""]])}>
+            onClick={() => setDetails((rows) => [...rows, newRow()])}>
             Tambah baris
           </button>
-        </div>
+        </fieldset>
 
         <button type="submit" className={`${styles.button} ${styles.alignStart}`}>
           {busy ? "Menyimpan..." : submitLabel}
         </button>
       </fieldset>
-      {message && <p className={message.kind === "error" ? styles.error : styles.success} role={message.kind === "error" ? "alert" : "status"}>{message.text}</p>}
+      {message && (message.kind === "error" ? <p className={styles.error} role="alert">{message.text}</p> : <output className={styles.success}>{message.text}</output>)}
     </form>
   );
 }

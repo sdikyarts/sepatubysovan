@@ -23,7 +23,7 @@ export default function ProductPage({ params }: PageProps<"/produk/[brand]/[gend
   );
 }
 
-async function ProductContent({ params }: { params: Params }) {
+async function ProductContent({ params }: Readonly<{ params: Params }>) {
   const { brand, gender, id } = await params;
   const products = (await getCatalog()).filter((p) => p.visible); // hidden products 404
   const product = findProduct(products, brand, gender, id);

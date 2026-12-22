@@ -9,7 +9,7 @@ import { formatIdr } from "@/lib/products";
 import { moveAction, setVisibleAction } from "./actions";
 import styles from "../admin.module.css";
 
-export function ProductTable({ products, canReorder, canToggle }: { products: AdminProduct[]; canReorder: boolean; canToggle: boolean }) {
+export function ProductTable({ products, canReorder, canToggle }: Readonly<{ products: AdminProduct[]; canReorder: boolean; canToggle: boolean }>) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");

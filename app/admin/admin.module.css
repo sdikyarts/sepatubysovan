@@ -58,6 +58,8 @@
   min-height: 40px;
   box-sizing: border-box;
   align-items: center;
+  justify-content: space-between; /* count pill pushed to the right */
+  gap: 8px;
   padding: 8px 12px;
   border-radius: 8px;
   color: #6e5f5f;
@@ -260,11 +262,6 @@
 
 /* "Needs action" count next to Pesanan: the one place the orange accent is used as a fill.
    Same accessible orange as the storefront pills: white on #b8441a is 5.19:1. */
-.nav a {
-  justify-content: space-between;
-  gap: 8px;
-}
-
 .countPill {
   display: inline-flex;
   min-width: 20px;
@@ -328,6 +325,7 @@
 
 .search {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 
@@ -639,10 +637,6 @@
 .buttonDanger:disabled {
   cursor: not-allowed;
   opacity: 0.5;
-}
-
-.search {
-  align-items: center;
 }
 
 .searchLabel {

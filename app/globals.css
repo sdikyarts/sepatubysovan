@@ -56,3 +56,15 @@ button, input, select, textarea {
   inherits: true;
   initial-value: #1e1e20;
 }
+
+/* Native grouping/status elements used instead of ARIA roles: no browser chrome, block layout. */
+:where(fieldset) {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+:where(output) {
+  display: block;
+}

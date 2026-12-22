@@ -1,4 +1,5 @@
 import "server-only";
+import { isEmail } from "@/lib/email";
 import { db } from "@/lib/db";
 import { ALL_PERMISSIONS, type Permission, type StaffAccess } from "@/lib/permissions";
 import { slugify } from "@/lib/admin-products";
@@ -57,7 +58,7 @@ async function ownerCount(client: { query: typeof db.query } = db) {
 /** Gives an existing (registered) account a role. Re-adding someone changes their role. */
 export async function addStaff(actor: Actor, emailInput: string, roleId: string) {
   const email = emailInput.trim().toLowerCase();
-  if (!/^\S+@\S+\.\S+$/.test(email)) throw new StaffInputError("Masukkan email yang valid.");
+  if (!isEmail(email)) throw new StaffInputError("Masukkan email yang valid.");
   const role = await roleById(roleId);
   if (!role) throw new StaffInputError("Pilih role.");
   if (role.is_owner && !actor.access.isOwner) throw new StaffInputError("Hanya Owner yang bisa memberi role Owner.");
@@ -107,7 +108,12 @@ export async function createRole(input: { name?: string; description?: string; p
   const r = cleanRole(input);
   const base = slugify(r.name) || "role";
   let id = base;
-  for (let n = 2; await roleById(id); n++) id = `${base}-${n}`;
+  // First free id: base, then base-2, base-3, ...
+  let n = 2;
+  while (await roleById(id)) {
+    id = `${base}-${n}`;
+    n++;
+  }
   const clash = await db.query("select 1 from roles where lower(name) = lower($1)", [r.name]);
   if (clash.rowCount) throw new StaffInputError("Sudah ada role dengan nama ini.");
   await db.query("insert into roles (id, name, description, permissions) values ($1, $2, $3, $4)", [id, r.name, r.description, r.permissions]);

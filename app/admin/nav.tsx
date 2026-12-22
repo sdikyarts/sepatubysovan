@@ -19,7 +19,7 @@ const PAGES: { href: string; label: string; permission?: Permission; count?: "ne
 ];
 
 /** `needsAction`: orders waiting for the shop (Dibayar + Dikemas), shown next to Pesanan. */
-export function AdminNav({ permissions, needsAction = 0 }: { permissions: Permission[]; needsAction?: number }) {
+export function AdminNav({ permissions, needsAction = 0 }: Readonly<{ permissions: Permission[]; needsAction?: number }>) {
   const pathname = usePathname();
   return (
     <nav className={styles.nav} aria-label="Admin">
@@ -70,12 +70,12 @@ export function AdminSidebar({
   roleName,
   permissions,
   needsAction,
-}: {
+}: Readonly<{
   user: { name: string; email: string };
   roleName: string;
   permissions: Permission[];
   needsAction: number;
-}) {
+}>) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);

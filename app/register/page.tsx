@@ -1,5 +1,7 @@
 "use client";
 
+import { formText } from "@/lib/form";
+import { isEmail } from "@/lib/email";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,11 +22,11 @@ const fields = [
 ];
 
 function validate(data: FormData) {
-  const get = (key: string) => String(data.get(key) ?? "").trim();
+  const get = (key: string) => formText(data, key).trim();
   if (!get("name")) return "Masukkan nama lengkap Anda.";
-  if (!/^\S+@\S+\.\S+$/.test(get("email"))) return "Masukkan email yang valid.";
+  if (!isEmail(get("email"))) return "Masukkan email yang valid.";
   if (!/^\+?\d{9,15}$/.test(get("phone").replace(/[\s-]/g, ""))) return "Masukkan nomor telepon yang valid.";
-  const password = String(data.get("password") ?? "");
+  const password = formText(data, "password");
   if (password.length < 8 || !/[a-z]/i.test(password) || !/\d/.test(password)) {
     return "Password minimal 8 karakter, kombinasi huruf dan angka.";
   }
@@ -53,9 +55,9 @@ export default function RegisterPage() {
               const data = new FormData(event.currentTarget);
               const message = validate(data);
               if (message) return setError(message);
-              const get = (key: string) => String(data.get(key) ?? "").trim();
+              const get = (key: string) => formText(data, key).trim();
               setPending(true);
-              const { error: authError } = await authClient.signUp.email({ name: get("name"), email: get("email"), password: String(data.get("password")) });
+              const { error: authError } = await authClient.signUp.email({ name: get("name"), email: get("email"), password: formText(data, "password") });
               if (authError) {
                 setPending(false);
                 return setError(authError.code === "USER_ALREADY_EXISTS" || authError.status === 422 ? "Email sudah terdaftar. Silakan masuk." : "Gagal mendaftar. Coba lagi sebentar lagi.");
@@ -81,7 +83,7 @@ export default function RegisterPage() {
               <label className={styles.checkbox}>
                 <input type="checkbox" name="terms" />
                 <span className={styles.box}><Image src="/account/checkbox.svg" width={18} height={18} alt="" /></span>
-                Saya setuju dengan Syarat &amp; Ketentuan sepatubysovan
+                <span>Saya setuju dengan Syarat &amp; Ketentuan sepatubysovan</span>
               </label>
               {error && <p className={styles.error} role="alert">{error}</p>}
             </div>

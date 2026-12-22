@@ -22,11 +22,11 @@ export default function Navbar({
   variant = "light",
   query,
   onQueryChange,
-}: {
+}: Readonly<{
   variant?: "dark" | "light";
   query?: string;
   onQueryChange?: (value: string) => void;
-}) {
+}>) {
   const router = useRouter();
   const [localQuery, setLocalQuery] = useState("");
   const value = query ?? localQuery;

@@ -15,12 +15,16 @@ import styles from "../../../produk.module.css";
 
 /** Renders "_word_" spans as italics, matching the design's Bold Italic runs. */
 function withItalics(text: string) {
-  return text.split(/(_[^_]+_)/).map((part, i) =>
-    part.startsWith("_") ? <em key={i}>{part.slice(1, -1)}</em> : part);
+  let offset = 0; // each part's position in the text: a stable key for this static string
+  return text.split(/(_[^_]+_)/).map((part) => {
+    const start = offset;
+    offset += part.length;
+    return part.startsWith("_") ? <em key={start}>{part.slice(1, -1)}</em> : part;
+  });
 }
 
 // Detail Barang and Pengiriman dan Pengembalian start collapsed.
-function Accordion({ title, children }: { title: string; children: ReactNode }) {
+function Accordion({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
   const [open, setOpen] = useState(false);
   return (
     <div className={styles.accordion}>
@@ -35,11 +39,11 @@ function Accordion({ title, children }: { title: string; children: ReactNode }) 
   );
 }
 
-export default function ProductDetail({ product, related, more }: { product: Product; related: Product[]; more: Product[] }) {
+export default function ProductDetail({ product, related, more }: Readonly<{ product: Product; related: Product[]; more: Product[] }>) {
   const cart = useCart();
   const wishlist = useWishlist();
-  const available = product.sizes.filter((s) => !product.soldOut?.includes(s));
-  const [size, setSize] = useState(available[0] ?? "");
+  // Preselect the first size that isn't sold out.
+  const [size, setSize] = useState(product.sizes.find((s) => !product.soldOut?.includes(s)) ?? "");
   const [quantity, setQuantity] = useState(1);
   const [activeImage, setActiveImage] = useState(0);
   const [added, setAdded] = useState(false);
@@ -68,7 +72,7 @@ export default function ProductDetail({ product, related, more }: { product: Pro
             {gallery.length > 1 && (
             <div className={styles.thumbs}>
               {gallery.map((src, i) => (
-                <button key={i} type="button" className={styles.thumb} data-active={i === activeImage}
+                <button key={src} type="button" className={styles.thumb} data-active={i === activeImage}
                   aria-label={`Gambar ${i + 1}`} aria-pressed={i === activeImage} onClick={() => setActiveImage(i)}>
                   <div className={shared.crop}>
                     <Image src={src} alt="" fill sizes="86px" />
@@ -131,9 +135,9 @@ export default function ProductDetail({ product, related, more }: { product: Pro
                 </button>
               </div>
               {added && (
-                <p className={styles.addedNote} role="status">
+                <output className={styles.addedNote}>
                   Ditambahkan ke cart. <Link href="/cart">Lihat cart</Link>
-                </p>
+                </output>
               )}
             </div>
 

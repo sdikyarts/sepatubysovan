@@ -22,7 +22,7 @@ const STEP_LABEL: Partial<Record<OrderStatus, string>> = {
   Selesai: "Tandai Selesai",
 };
 
-export function OrderDetail({ id }: { id: string }) {
+export function OrderDetail({ id }: Readonly<{ id: string }>) {
   const router = useRouter();
   const catalog = useCatalog();
   const [order, setOrder] = useState<AdminOrder | null>(null);
@@ -145,8 +145,8 @@ export function OrderDetail({ id }: { id: string }) {
           <section className={styles.panel} aria-labelledby="riwayat">
             <h2 id="riwayat">Riwayat Status</h2>
             <ol className={styles.timeline}>
-              {order.events.map((event, index) => (
-                <li key={index}>
+              {order.events.map((event) => (
+                <li key={`${event.createdAt}-${event.status}`}>
                   <span className={styles.status} data-tone={statusTone(event.status)}>{event.status}</span>
                   <span className={styles.sub}>
                     {formatDateTime(event.createdAt)} · {event.actorName ?? "Customer"}{event.note ? ` · ${event.note}` : ""}
@@ -163,7 +163,7 @@ export function OrderDetail({ id }: { id: string }) {
   );
 }
 
-function OrderActions({ order, access, onChanged }: { order: AdminOrder; access: StaffAccess; onChanged: (order: AdminOrder) => void }) {
+function OrderActions({ order, access, onChanged }: Readonly<{ order: AdminOrder; access: StaffAccess; onChanged: (order: AdminOrder) => void }>) {
   const next = nextStatus(order.shipping, order.status);
   const mayAdvance = Boolean(next) && can(access, "orders.update_status") && (!next || !needsTracking(next) || can(access, "orders.edit_tracking"));
   const mayCancel = canCancel(order.status) && can(access, "orders.cancel");
@@ -239,7 +239,7 @@ function OrderActions({ order, access, onChanged }: { order: AdminOrder; access:
         </button>
       )}
       {mayCancel && confirmCancel && (
-        <div className={styles.stack} role="group" aria-label="Konfirmasi pembatalan">
+        <fieldset className={styles.stack} aria-label="Konfirmasi pembatalan">
           <p>Batalkan pesanan {order.id}? Customer akan melihat status Dibatalkan.</p>
           <div className={styles.buttonRow}>
             <button type="button" className={styles.buttonDanger} disabled={busy} onClick={() => void changeStatus("Dibatalkan")}>
@@ -249,7 +249,7 @@ function OrderActions({ order, access, onChanged }: { order: AdminOrder; access:
               Jangan batalkan
             </button>
           </div>
-        </div>
+        </fieldset>
       )}
 
       {error && <p className={styles.error} role="alert">{error}</p>}

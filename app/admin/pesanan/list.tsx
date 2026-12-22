@@ -11,6 +11,13 @@ import styles from "../admin.module.css";
 
 type Data = { orders: AdminOrderRow[]; counts: Record<OrderStatus, number> };
 
+/** Message for an empty order list: names the search or status filter that matched nothing. */
+function emptyOrdersText(q: string, status: string) {
+  if (q) return `Tidak ada pesanan yang cocok dengan "${q}".`;
+  if (status) return `Tidak ada pesanan berstatus ${status}.`;
+  return "Belum ada pesanan.";
+}
+
 export function OrdersList() {
   const router = useRouter();
   const pathname = usePathname();
@@ -56,7 +63,7 @@ export function OrdersList() {
   return (
     <>
       <div className={styles.toolbar}>
-        <div className={styles.tabs} role="group" aria-label="Filter status">
+        <fieldset className={styles.tabs} aria-label="Filter status">
           <button type="button" aria-pressed={!status} onClick={() => setParams({ status: "" })}>
             Semua {total !== null && <span>{total}</span>}
           </button>
@@ -65,7 +72,7 @@ export function OrdersList() {
               {s} {data && <span>{data.counts[s]}</span>}
             </button>
           ))}
-        </div>
+        </fieldset>
         <form
           className={styles.search}
           role="search"
@@ -89,52 +96,74 @@ export function OrdersList() {
         </form>
       </div>
 
-      {error ? (
-        <div className={styles.state} role="alert">
-          <p className={styles.error}>Pesanan gagal dimuat.</p>
-          <button type="button" className={styles.button} onClick={() => void load()}>Coba lagi</button>
-        </div>
-      ) : !data ? (
-        <p className={styles.state} aria-busy="true">Memuat pesanan...</p>
-      ) : !data.orders.length ? (
-        <div className={styles.state}>
-          <p>
-            {q ? `Tidak ada pesanan yang cocok dengan "${q}".` : status ? `Tidak ada pesanan berstatus ${status}.` : "Belum ada pesanan."}
-          </p>
-          {(q || status) && (
-            <button type="button" className={styles.buttonSecondary} onClick={() => { setQuery(""); setParams({ q: "", status: "" }); }}>
-              Tampilkan semua pesanan
-            </button>
-          )}
-        </div>
-      ) : (
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th scope="col">No. Pesanan</th>
-              <th scope="col">Tanggal</th>
-              <th scope="col">Customer</th>
-              <th scope="col">Pengiriman</th>
-              <th scope="col" className={styles.number}>Barang</th>
-              <th scope="col" className={styles.number}>Total</th>
-              <th scope="col">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.orders.map((order) => (
-              <tr key={order.id}>
-                <td><Link href={`/admin/pesanan/${order.id}`} className={styles.tableLink}>{order.id}</Link></td>
-                <td>{formatDate(order.createdAt)}<span className={styles.sub}>{formatTime(order.createdAt)}</span></td>
-                <td>{order.customerName}<span className={styles.sub}>{order.customerEmail}</span></td>
-                <td>{SHIPPING_LABEL[order.shipping]}</td>
-                <td className={styles.number}>{order.itemCount}</td>
-                <td className={styles.number}>IDR {formatIdr(order.total)}</td>
-                <td><span className={styles.status} data-tone={statusTone(order.status)}>{order.status}</span></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      <OrdersResults
+        data={data}
+        error={error}
+        q={q}
+        status={status}
+        onRetry={() => void load()}
+        onShowAll={() => { setQuery(""); setParams({ q: "", status: "" }); }}
+      />
     </>
+  );
+}
+
+/** Below the toolbar: load error, loading, empty list, or the orders table. */
+function OrdersResults({ data, error, q, status, onRetry, onShowAll }: Readonly<{
+  data: Data | null;
+  error: boolean;
+  q: string;
+  status: string;
+  onRetry: () => void;
+  onShowAll: () => void;
+}>) {
+  if (error) {
+    return (
+      <div className={styles.state} role="alert">
+        <p className={styles.error}>Pesanan gagal dimuat.</p>
+        <button type="button" className={styles.button} onClick={onRetry}>Coba lagi</button>
+      </div>
+    );
+  }
+  if (!data) return <p className={styles.state} aria-busy="true">Memuat pesanan...</p>;
+  if (!data.orders.length) {
+    return (
+      <div className={styles.state}>
+        <p>{emptyOrdersText(q, status)}</p>
+        {(q || status) && (
+          <button type="button" className={styles.buttonSecondary} onClick={onShowAll}>
+            Tampilkan semua pesanan
+          </button>
+        )}
+      </div>
+    );
+  }
+  return (
+    <table className={styles.table}>
+      <thead>
+        <tr>
+          <th scope="col">No. Pesanan</th>
+          <th scope="col">Tanggal</th>
+          <th scope="col">Customer</th>
+          <th scope="col">Pengiriman</th>
+          <th scope="col" className={styles.number}>Barang</th>
+          <th scope="col" className={styles.number}>Total</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {data.orders.map((order) => (
+          <tr key={order.id}>
+            <td><Link href={`/admin/pesanan/${order.id}`} className={styles.tableLink}>{order.id}</Link></td>
+            <td>{formatDate(order.createdAt)}<span className={styles.sub}>{formatTime(order.createdAt)}</span></td>
+            <td>{order.customerName}<span className={styles.sub}>{order.customerEmail}</span></td>
+            <td>{SHIPPING_LABEL[order.shipping]}</td>
+            <td className={styles.number}>{order.itemCount}</td>
+            <td className={styles.number}>IDR {formatIdr(order.total)}</td>
+            <td><span className={styles.status} data-tone={statusTone(order.status)}>{order.status}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

@@ -16,7 +16,7 @@ export default function AdminCustomerPage({ params }: PageProps<"/admin/customer
   );
 }
 
-async function CustomerDetail({ params }: { params: PageProps<"/admin/customer/[id]">["params"] }) {
+async function CustomerDetail({ params }: Readonly<{ params: PageProps<"/admin/customer/[id]">["params"] }>) {
   const [{ id }, staff] = await Promise.all([params, getStaffSession()]);
   const back = <Link href="/admin/customer" className={styles.back}>Kembali ke daftar customer</Link>;
   if (!staff || !can(staff.access, "customers.view")) return <p className={styles.state}>Role Anda tidak bisa melihat data customer.</p>;

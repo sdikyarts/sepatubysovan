@@ -29,13 +29,19 @@ function lines(order: Order, find: (id: string) => Product | undefined) {
 }
 
 // Selesai: navy; Dibatalkan: grey; anything still in progress: magenta.
-const statusClass = (status: OrderStatus) =>
-  status === "Selesai" ? styles.statusDone : status === "Dibatalkan" ? styles.statusCancelled : styles.statusProcessing;
+function statusClass(status: OrderStatus) {
+  if (status === "Selesai") return styles.statusDone;
+  if (status === "Dibatalkan") return styles.statusCancelled;
+  return styles.statusProcessing;
+}
 
 export function useOrders() {
   const [orders, setOrders] = useState<Order[] | null>(null);
   useEffect(() => {
-    fetch("/api/orders").then((r) => (r.ok ? r.json() : { orders: [] })).then((d) => setOrders(d.orders));
+    fetch("/api/orders")
+      .then((r) => (r.ok ? r.json() : { orders: [] }))
+      .then((d) => setOrders(d.orders))
+      .catch(() => setOrders([])); // offline: same as no orders, instead of loading forever
   }, []);
   return orders; // null while loading
 }
@@ -88,7 +94,7 @@ export function LatestAddress() {
   return <AddressList address={address} />;
 }
 
-function AddressList({ address }: { address: NonNullable<Order["address"]> }) {
+function AddressList({ address }: Readonly<{ address: NonNullable<Order["address"]> }>) {
   const rows = [
     ["Alamat Lengkap", address.street], ["Provinsi", address.province], ["Kota/Kabupaten", address.city],
     ["Kecamatan", address.district], ["Kode Pos", address.postalCode], ["Catatan untuk Kurir", address.note || "-"],
@@ -137,13 +143,14 @@ export function OrderHistory() {
 }
 
 /** Detail Pesanan page body. `missing` renders when the order doesn't exist or isn't the user's. */
-export function OrderDetail({ orderId }: { orderId: string }) {
+export function OrderDetail({ orderId }: Readonly<{ orderId: string }>) {
   const catalog = useCatalog();
   const [state, setState] = useState<{ order: Order | null; loaded: boolean }>({ order: null, loaded: false });
   useEffect(() => {
     fetch(`/api/orders/${encodeURIComponent(orderId)}`)
       .then((r) => (r.ok ? r.json() : { order: null }))
-      .then((d) => setState({ order: d.order, loaded: true }));
+      .then((d) => setState({ order: d.order, loaded: true }))
+      .catch(() => setState({ order: null, loaded: true })); // offline: show the not-found state
   }, [orderId]);
 
   if (!state.loaded) return null;

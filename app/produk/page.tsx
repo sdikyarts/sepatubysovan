@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import ProductListing from "./ProductListing";
 
-async function SearchResults({ searchParams }: { searchParams: PageProps<"/produk">["searchParams"] }) {
+async function SearchResults({ searchParams }: Readonly<{ searchParams: PageProps<"/produk">["searchParams"] }>) {
   const { q } = await searchParams;
   const query = typeof q === "string" ? q.trim() : "";
 

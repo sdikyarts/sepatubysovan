@@ -10,7 +10,7 @@ import { useCatalog } from "@/app/components/CatalogProvider";
 
 const crumbs = [{ label: "Home", href: "/" }, { label: "Cart", href: "/cart" }, { label: "Checkout" }];
 
-function ContactForm({ initial }: { initial?: Contact }) {
+function ContactForm({ initial }: Readonly<{ initial?: Contact }>) {
   const router = useRouter();
   const [contact, setContact] = useState<Contact>(initial ?? { name: "", email: "", phone: "", taxInvoice: false });
 
@@ -29,7 +29,7 @@ function ContactForm({ initial }: { initial?: Contact }) {
       <p className={styles.fieldHint}>Update mengenai pesanan akan dikirimkan melalui Email dan WhatsApp</p>
       <label className={styles.checkbox}>
         <input type="checkbox" checked={contact.taxInvoice} onChange={(e) => setContact({ ...contact, taxInvoice: e.target.checked })} />
-        Buat faktur pajak untuk perusahaan saya
+        <span>Buat faktur pajak untuk perusahaan saya</span>
       </label>
       <button type="submit" className={styles.primaryButton}>Lanjutkan</button>
     </form>
@@ -47,7 +47,8 @@ export default function CheckoutDetailPage() {
     <CartShell crumbs={crumbs}>
       <section className={styles.left}>
         <PageTitle title="Checkout" subtitle="Checkout prototipe, tidak ada pembayaran asli" />
-        {!hydrated ? null : lines.length ? <ContactForm initial={checkout.contact} /> : <EmptyCart />}
+        {hydrated && lines.length > 0 && <ContactForm initial={checkout.contact} />}
+        {hydrated && !lines.length && <EmptyCart />}
       </section>
       <OrderSummary lines={lines} shipping={checkout.shipping ?? "reguler"} />
     </CartShell>

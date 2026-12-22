@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Admin · sepatubysovan" };
 
 // Every /admin page: signed-out visitors are sent to /login by proxy.ts; customers get a
 // no-access page; staff get the sidebar with only the pages their role allows.
-export default function AdminLayout({ children }: { children: ReactNode }) {
+export default function AdminLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <Suspense fallback={<AdminLoading />}>
       <AdminShell>{children}</AdminShell>
@@ -27,7 +27,7 @@ function AdminLoading() {
   );
 }
 
-async function AdminShell({ children }: { children: ReactNode }) {
+async function AdminShell({ children }: Readonly<{ children: ReactNode }>) {
   const staff = await getStaffSession();
 
   if (!staff) {
