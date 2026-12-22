@@ -145,8 +145,8 @@ export function OrderDetail({ id }: Readonly<{ id: string }>) {
           <section className={styles.panel} aria-labelledby="riwayat">
             <h2 id="riwayat">Riwayat Status</h2>
             <ol className={styles.timeline}>
-              {order.events.map((event, index) => (
-                <li key={index}>
+              {order.events.map((event) => (
+                <li key={`${event.createdAt}-${event.status}`}>
                   <span className={styles.status} data-tone={statusTone(event.status)}>{event.status}</span>
                   <span className={styles.sub}>
                     {formatDateTime(event.createdAt)} · {event.actorName ?? "Customer"}{event.note ? ` · ${event.note}` : ""}

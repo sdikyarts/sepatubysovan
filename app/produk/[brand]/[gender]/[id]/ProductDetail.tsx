@@ -15,8 +15,12 @@ import styles from "../../../produk.module.css";
 
 /** Renders "_word_" spans as italics, matching the design's Bold Italic runs. */
 function withItalics(text: string) {
-  return text.split(/(_[^_]+_)/).map((part, i) =>
-    part.startsWith("_") ? <em key={i}>{part.slice(1, -1)}</em> : part);
+  let offset = 0; // each part's position in the text: a stable key for this static string
+  return text.split(/(_[^_]+_)/).map((part) => {
+    const start = offset;
+    offset += part.length;
+    return part.startsWith("_") ? <em key={start}>{part.slice(1, -1)}</em> : part;
+  });
 }
 
 // Detail Barang and Pengiriman dan Pengembalian start collapsed.
@@ -68,7 +72,7 @@ export default function ProductDetail({ product, related, more }: Readonly<{ pro
             {gallery.length > 1 && (
             <div className={styles.thumbs}>
               {gallery.map((src, i) => (
-                <button key={i} type="button" className={styles.thumb} data-active={i === activeImage}
+                <button key={src} type="button" className={styles.thumb} data-active={i === activeImage}
                   aria-label={`Gambar ${i + 1}`} aria-pressed={i === activeImage} onClick={() => setActiveImage(i)}>
                   <div className={shared.crop}>
                     <Image src={src} alt="" fill sizes="86px" />
