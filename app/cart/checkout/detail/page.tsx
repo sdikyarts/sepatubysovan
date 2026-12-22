@@ -29,7 +29,7 @@ function ContactForm({ initial }: Readonly<{ initial?: Contact }>) {
       <p className={styles.fieldHint}>Update mengenai pesanan akan dikirimkan melalui Email dan WhatsApp</p>
       <label className={styles.checkbox}>
         <input type="checkbox" checked={contact.taxInvoice} onChange={(e) => setContact({ ...contact, taxInvoice: e.target.checked })} />
-        Buat faktur pajak untuk perusahaan saya
+        <span>Buat faktur pajak untuk perusahaan saya</span>
       </label>
       <button type="submit" className={styles.primaryButton}>Lanjutkan</button>
     </form>

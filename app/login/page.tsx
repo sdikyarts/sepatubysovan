@@ -59,7 +59,7 @@ export default function LoginPage() {
                 <label className={styles.checkbox}>
                   <input type="checkbox" name="remember" />
                   <span className={styles.box}><Image src="/account/checkbox.svg" width={18} height={18} alt="" /></span>
-                  Ingat saya
+                  <span>Ingat saya</span>
                 </label>
                 <a className={styles.link} href="mailto:halo@sepatubysovan.com?subject=Lupa%20password">Lupa password?</a>
               </div>

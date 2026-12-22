@@ -83,7 +83,7 @@ export default function RegisterPage() {
               <label className={styles.checkbox}>
                 <input type="checkbox" name="terms" />
                 <span className={styles.box}><Image src="/account/checkbox.svg" width={18} height={18} alt="" /></span>
-                Saya setuju dengan Syarat &amp; Ketentuan sepatubysovan
+                <span>Saya setuju dengan Syarat &amp; Ketentuan sepatubysovan</span>
               </label>
               {error && <p className={styles.error} role="alert">{error}</p>}
             </div>
