@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@/lib/db";
+import { containsPattern, db } from "@/lib/db";
 import type { AdminOrderRow } from "@/lib/admin-orders";
 import type { Address } from "@/lib/orders";
 
@@ -42,7 +42,7 @@ export async function listCustomers(q?: string) {
   let where = "";
   const search = q?.trim();
   if (search) {
-    params.push(`%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+    params.push(containsPattern(search));
     where = `where u.name ilike $1 or u.email ilike $1 or p.phone ilike $1`;
   }
   params.push(LIMIT);

@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@/lib/db";
+import { containsPattern, db } from "@/lib/db";
 import { canCancel, nextStatus, needsTracking, ORDER_STATUSES, NEEDS_ACTION, type OrderStatus } from "@/lib/order-flow";
 import type { Order } from "@/lib/orders";
 import { can, type StaffAccess } from "@/lib/permissions";
@@ -44,7 +44,7 @@ export async function listAdminOrders({ status, q }: { status?: string; q?: stri
   }
   const search = q?.trim();
   if (search) {
-    params.push(`%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+    params.push(containsPattern(search));
     const p = `$${params.length}`;
     where.push(`(o.id ilike ${p} or o.contact->>'name' ilike ${p} or o.contact->>'email' ilike ${p} or u.email ilike ${p} or u.name ilike ${p})`);
   }
