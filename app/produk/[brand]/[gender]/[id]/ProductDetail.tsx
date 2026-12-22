@@ -42,8 +42,8 @@ function Accordion({ title, children }: Readonly<{ title: string; children: Reac
 export default function ProductDetail({ product, related, more }: Readonly<{ product: Product; related: Product[]; more: Product[] }>) {
   const cart = useCart();
   const wishlist = useWishlist();
-  const available = product.sizes.filter((s) => !product.soldOut?.includes(s));
-  const [size, setSize] = useState(available[0] ?? "");
+  // Preselect the first size that isn't sold out.
+  const [size, setSize] = useState(product.sizes.find((s) => !product.soldOut?.includes(s)) ?? "");
   const [quantity, setQuantity] = useState(1);
   const [activeImage, setActiveImage] = useState(0);
   const [added, setAdded] = useState(false);
