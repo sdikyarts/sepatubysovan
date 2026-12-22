@@ -1,0 +1,819 @@
+/* Page shell shared by every route. Responsive: desktop (1024+), tablet (768-1023), mobile (<768);
+   --gutter keeps content inside a 1440px column while backgrounds (hero, footer) run edge to edge. */
+.page {
+  --gutter: max(48px, calc((100% - 1344px) / 2));
+  /* Navbar geometry: gap above it and its height. The hero overlap and the frosted band use them. */
+  --nav-top: 24px;
+  --nav-h: 112px;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+  margin: 0 auto;
+  background: #fafafa;
+  color: #0f0f0f;
+}
+
+/* Main content takes any spare height, so on short pages (e.g. an empty wishlist)
+   the footer still sits at the bottom of the window instead of mid-screen. */
+.page > main {
+  flex: 1 0 auto;
+}
+
+/* Navbar: keeps the same 24px gap from the top of the window while scrolling.
+   Its height (two 56px rows = 112px) is used by .navbarDark below. */
+.navbar {
+  position: sticky;
+  z-index: 10;
+  top: var(--nav-top);
+  margin: var(--nav-top) var(--gutter) 0;
+  transform-origin: top center;
+  transition: transform 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+  border-radius: 12px;
+  background: #fafafa;
+  box-shadow: 0 16px 40px #0f0f0f14, 0 4px 12px #0f0f0f1a;
+}
+
+.mainNav {
+  position: relative;
+  display: flex;
+  height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+}
+
+.search,
+.navButtons a,
+.categoryNav a {
+  border: 0;
+  border-radius: 8px;
+  background: #e5dede;
+  color: #6e5f5f;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.search {
+  display: flex;
+  width: 280px;
+  height: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+}
+
+.search input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: none;
+  color: #0f0f0f;
+  font: inherit;
+  outline: none;
+}
+
+.search input::placeholder {
+  color: #6e5f5f;
+}
+
+.search:focus-within {
+  outline: 2px solid #204478;
+}
+
+.logo {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.logo img {
+  display: block;
+}
+
+.navButtons {
+  display: flex;
+  height: 100%;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* Wishlist / Cart / Profile: sized to their content with even 12px side padding;
+   never squeezed (flex-shrink: 0), so a count pill widens the button instead. */
+.navButtons a {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+/* With a count pill at the end, the right padding matches the pill's 7px top/bottom
+   inset ((32px button − 18px pill) / 2), so the pill sits evenly in the corner. */
+.navButtons a:has(.countPill) {
+  padding-right: 7px;
+}
+
+/* Item-count pill inside the Wishlist and Cart buttons, after the label. */
+.countPill {
+  display: inline-flex;
+  min-width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #ab2975;
+  color: #fafafa;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.countPill[data-kind="cart"] {
+  background: #b8441a;
+}
+
+.categoryNav {
+  display: flex;
+  height: 56px;
+  justify-content: center; /* centred under the logo */
+  gap: 12px;
+  padding: 12px;
+}
+
+/* Fixed 160px wide (32px tall like the buttons above): roomy but not stretched across the bar. */
+.categoryNav a {
+  display: flex;
+  width: 160px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.navButtons a:hover,
+.categoryNav a:hover {
+  background: #d8cfcf;
+  color: #0f0f0f;
+}
+
+/* Icon shape from the SVG file, filled with the button's text colour. */
+.navIcon {
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+
+/* Wishlist / Cart / Profile hover: label and icon take the button's palette colour, in the deeper
+   shade that keeps 4.5:1 on the grey hover background (#d8cfcf). */
+.navButtons a[data-nav="wishlist"]:hover {
+  color: #8c2160;
+}
+
+.navButtons a[data-nav="cart"]:hover {
+  color: #8f3412;
+}
+
+.navButtons a[data-nav="profile"]:hover {
+  color: #204478;
+}
+
+/* Category hover text: Men and Women take their hero colour (Figma: Koleksi Men / Women);
+   Unisex uses the palette black, Kids (no hero) the palette orange. */
+.categoryNav a[data-gender="men"]:hover {
+  color: #204478;
+}
+
+.categoryNav a[data-gender="women"]:hover {
+  color: #8c2160;
+}
+
+.categoryNav a[data-gender="unisex"]:hover {
+  color: #0f0f0f; /* palette black: the hero grey matches the resting text colour */
+}
+
+.categoryNav a[data-gender="kids"]:hover {
+  color: #8f3412;
+}
+
+
+.navButtons a {
+  height: 100%;
+}
+
+/* Over the home hero: pull the hero up underneath the navbar (24px top margin + 112px height). */
+.navbarDark {
+  margin-bottom: calc(-1 * (var(--nav-top) + var(--nav-h)));
+}
+
+.navbar:hover {
+  transform: scale(1.02);
+  box-shadow: 0 20px 48px #0f0f0f24, 0 6px 16px #0f0f0f24;
+}
+
+.search,
+.navButtons a,
+.categoryNav a {
+  transition: transform 200ms ease, background-color 200ms ease, color 200ms ease;
+  font-weight: 600;
+}
+
+/* Hover growth must stay inside the bar's 12px padding: the search box and the last
+   top-row button sit on the bar's edges, so they grow inward (origin on their outer edge). */
+.search:hover,
+.search:focus-within,
+.navButtons a:hover,
+.categoryNav a:hover {
+  transform: scale(1.06);
+}
+
+.search {
+  transform-origin: left center;
+}
+
+.navButtons a:last-child {
+  transform-origin: right center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar,
+  .search,
+  .navButtons a,
+  .categoryNav a {
+    transition: none;
+  }
+
+  .navbar:hover,
+  .search:hover,
+  .search:focus-within,
+  .navButtons a:hover,
+  .categoryNav a:hover {
+    transform: none;
+  }
+}
+
+/* Frosted header band: content scrolling above and beside the navbar is blurred, not hidden.
+   It fades out by the navbar's bottom edge. No tint over the home hero, light tint everywhere else. */
+.topBand {
+  position: fixed;
+  z-index: 9;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(var(--nav-top) + var(--nav-h)); /* ends exactly at the navbar's bottom edge */
+  /* Fades out over the navbar's lower half so the blur softens to nothing by its bottom edge. */
+  mask-image: linear-gradient(#000 calc(var(--nav-top) + var(--nav-h) / 2), transparent);
+  background: #fafafa59;
+  /* Write only the standard property: the CSS compiler adds the -webkit- copy itself,
+     and listing both made it drop this one, which Chrome/Edge need. */
+  backdrop-filter: blur(20px) saturate(1.4);
+  pointer-events: none;
+  transition: background-color 200ms ease;
+}
+
+/* Over the hero: blur only, no tint, so the band doesn't show as a lighter box on the dark hero. */
+.topBand[data-tone="dark"] {
+  background: transparent;
+  /* No saturation boost over the coloured hero slides (it made magenta glow in a strip). */
+  backdrop-filter: blur(20px);
+}
+
+/* Grey bar with light controls: plain pages, and the home navbar once past the hero. */
+.navbarLight {
+  background: #b4aaaa;
+}
+
+.navbarLight .search,
+.navbarLight .navButtons a,
+.navbarLight .categoryNav a {
+  background: #fafafa;
+}
+
+.crop {
+  position: absolute;
+  top: -3.16%;
+  left: -3.57%;
+  width: 107.25%;
+  height: 112.13%;
+}
+
+.crop img {
+  object-fit: cover;
+}
+
+
+/* Product card: fixed 148px-wide cards (square 148x148 image); rows scroll sideways when they overflow.
+   Used on home, product detail rows, the listing grid and the wishlist. */
+.productRow {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 148px;
+  gap: 24px;
+  overflow-x: auto;
+}
+
+.product {
+  position: relative; /* anchors .wishToggle over the image */
+  min-width: 0;
+}
+
+/* Card wishlist button: product-page wishlist button style (8px radius, white heart,
+   #948181 / #ab2975), sized for the card. Sits 8px inside the image's top-right corner. */
+.wishToggle {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  /* Inactive: translucent, frosted #948181 */
+  background: rgb(148 129 129 / 0.45);
+  backdrop-filter: blur(12px) saturate(1.4);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 200ms ease, transform 200ms ease, background-color 200ms ease;
+}
+
+/* Shown on hover, on keyboard focus (:focus-visible, so a mouse click doesn't leave it
+   stuck on screen after un-wishlisting), and always while wishlisted. */
+.product:hover .wishToggle,
+.product:has(:focus-visible) .wishToggle,
+.wishToggle[data-active="true"] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.product .wishToggle:hover {
+  background: rgb(148 129 129 / 0.7);
+  transform: scale(1.06);
+}
+
+/* Same specificity as the hover rule above, and later, so a wishlisted heart stays pink on hover. */
+.product .wishToggle[data-active="true"] {
+  background: #ab2975;
+}
+
+.product .wishToggle[data-active="true"]:hover {
+  background: #ab2975;
+  filter: brightness(1.1);
+}
+
+.wishToggle img {
+  display: block;
+}
+
+.productActions {
+  margin-top: 10px;
+}
+
+.product > a {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.productImage {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 11.641px;
+}
+
+/* Square frame: the photo fills it and stays centred. The product photos have thin pale
+   borders baked in, so the photo is zoomed 8% (evenly on every side) to crop them out. */
+.productImage .crop {
+  top: -4%;
+  left: -4%;
+  width: 108%;
+  height: 108%;
+}
+
+.productImage img {
+  object-position: center;
+}
+
+.product:hover .productImage img {
+  transform: scale(1.04);
+}
+
+.productImage img {
+  transition: transform 200ms ease;
+}
+
+.productName {
+  display: flex;
+  height: auto;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.productName p {
+  color: #204478;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.productName h3 {
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  /* Always two lines tall (longer names are cut with …), so prices line up across a row
+     whether the name wraps or not. */
+  display: -webkit-box;
+  min-height: 3em; /* 2 lines × 1.5 */
+  overflow: hidden;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.productPrices {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.productPrices p {
+  color: #b8441a;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.productPrices del {
+  color: #6e5f5f;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+
+/* Footer */
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 40px var(--gutter) 28px;
+  background: #204478;
+  color: #fafafa;
+}
+
+.footerTop {
+  display: flex;
+  gap: 40px;
+}
+
+.brand {
+  display: flex;
+  width: 260px;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.logoBadge {
+  align-self: flex-start;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fafafa;
+}
+
+.logoBadge img {
+  display: block;
+}
+
+.brand p {
+  color: #c7bdbd;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.footerColumn {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footerColumn h2 {
+  color: #e2d285;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.footerColumn ul {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.contact {
+  flex: 0 0 250px;
+}
+
+.footer hr {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: #fafafa40;
+}
+
+.copyright {
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Fallback while a param-based page loads (see PageLoading). */
+.loading {
+  min-height: 50vh;
+  padding: 32px var(--gutter);
+  color: #6e5f5f;
+  font-size: 14px;
+}
+
+/* ===================== Responsive: tablet (768-1023) and mobile (<768) =====================
+   Layout follows the Figma tablet/mobile frames (e.g. 68:5161, 68:5638); sizes, colours,
+   radii and timings stay the desktop tokens above so all three read as one design. */
+
+/* Mobile-only controls are hidden on wider screens. */
+.mobileToggles {
+  display: none;
+}
+
+.iconToggle {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #e5dede;
+  color: #6e5f5f;
+  cursor: pointer;
+  transition: transform 200ms ease, background-color 200ms ease, color 200ms ease;
+}
+
+.iconToggle:hover,
+.iconToggle[aria-expanded="true"] {
+  background: #d8cfcf;
+  color: #0f0f0f;
+}
+
+.navbarLight .iconToggle {
+  background: #fafafa;
+}
+
+.iconToggle:focus-visible {
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+}
+
+/* Three-line menu icon drawn in CSS (same weight as the other navbar icons). */
+.menuIcon {
+  width: 18px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
+}
+
+@media (max-width: 1023px) {
+  .page {
+    --gutter: 24px;
+    --nav-top: 16px;
+  }
+
+  /* Top row (Figma 68:6116): logo left, search fills the middle, icon-only buttons right. */
+  .mainNav {
+    gap: 12px;
+  }
+
+  .logo {
+    position: static;
+    order: -1;
+    transform: none;
+  }
+
+  .logo img {
+    width: 96px;
+    height: auto;
+  }
+
+  .search {
+    width: auto;
+    flex: 1;
+  }
+
+  .navButtons {
+    gap: 8px;
+  }
+
+  .navButtons a,
+  .navButtons a:has(.countPill) {
+    position: relative;
+    width: 40px;
+    padding: 0;
+  }
+
+  .navLabel {
+    display: none; /* the link keeps its name through aria-label */
+  }
+
+  .navButtons .countPill {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+  }
+
+  .categoryNav a {
+    width: auto;
+    flex: 1;
+  }
+
+  /* Product rows wrap into a grid instead of scrolling sideways. */
+  /* Home sections show one row only; the rest is behind "Lebih Banyak Produk".
+     Cards that don't fit in the first row get a zero-height row and are hidden. */
+  .productRow > :nth-child(n) {
+    min-height: 0;
+  }
+
+  .productRow {
+    grid-template-rows: auto;
+    grid-auto-rows: 0;
+    row-gap: 0 !important;
+    grid-auto-flow: row;
+    /* Cards stay near the desktop 148px: a column is added whenever one fits, up to 6 (phones: 4). */
+    --grid-gap-x: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(max(128px, calc((100% - 5 * var(--grid-gap-x)) / 6)), 1fr));
+    gap: 24px var(--grid-gap-x);
+    overflow: hidden;
+  }
+
+  /* Footer: one centred column, links in wrapping rows (headings kept for screen readers). */
+  .footerTop {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    text-align: center;
+  }
+
+  .brand {
+    width: auto;
+    max-width: 420px;
+    align-items: center;
+  }
+
+  .logoBadge {
+    align-self: center;
+  }
+
+  .footerColumn,
+  .contact {
+    flex: none;
+  }
+
+  .footerColumn h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .footerColumn ul {
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 8px 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .page {
+    --gutter: 16px;
+    --nav-top: 12px;
+    --nav-h: 62px;
+  }
+
+  /* One row: menu + search toggles left, logo centre, Cart + Profile right. */
+  .mainNav {
+    height: auto;
+    min-height: 62px;
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    padding: 11px 10px;
+  }
+
+  .mobileToggles {
+    display: flex;
+    gap: 8px;
+  }
+
+  /* Logo back to the centre of the single row. */
+  .logo {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .logo img {
+    width: 116px;
+    height: auto;
+  }
+
+  .navButtons a[data-nav="wishlist"] {
+    display: none;
+  }
+
+  .navButtons {
+    height: 40px;
+  }
+
+  /* Search opens as a full-width row under the top row. */
+  .search {
+    display: none;
+  }
+
+  .navbar[data-search-open="true"] .search {
+    display: flex;
+    width: 100%;
+    height: 40px;
+    order: 10;
+    margin-top: 10px;
+  }
+
+  /* Category row becomes the menu panel. */
+  .categoryNav {
+    display: none;
+  }
+
+  .navbar[data-menu-open="true"] .categoryNav {
+    display: flex;
+    height: auto;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 10px 12px;
+  }
+
+  .navbar[data-menu-open="true"] .categoryNav a {
+    min-height: 40px;
+    flex: none;
+  }
+
+  /* Hover growth is a pointer nicety; on touch it only shifts layout. */
+  .navbar:hover {
+    transform: none;
+  }
+
+  .productRow {
+    --grid-gap-x: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(max(104px, calc((100% - 3 * var(--grid-gap-x)) / 4)), 1fr));
+    gap: 20px var(--grid-gap-x);
+  }
+
+  .footer {
+    padding: 32px var(--gutter) 24px;
+  }
+
+  /* Phone cards are ~104-120px wide: card text steps down so a full price fits on one line. */
+  .productName p,
+  .productPrices del {
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  .productName h3 {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .productPrices p {
+    font-size: 12px;
+    line-height: 18px;
+  }
+}

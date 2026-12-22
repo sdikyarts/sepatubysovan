@@ -1,0 +1,39 @@
+import Link from "next/link";
+import { Fragment } from "react";
+import Image from "next/image";
+import shared from "../components/shared.module.css";
+import { formatIdr, type Product } from "@/lib/products";
+import styles from "../account.module.css";
+
+export function OrderItem({ product, size, quantity }: { product: Product; size: string; quantity: number }) {
+  return (
+    <div className={styles.orderItem}>
+      <div className={styles.thumb}>
+        <div className={shared.crop}>
+          <Image src={product.image} alt="" fill sizes="65px" />
+        </div>
+      </div>
+      <div className={styles.orderItemText}>
+        <h3>{product.name}</h3>
+        <p className={styles.itemPrices}>
+          <span>IDR {formatIdr(product.price)}</span>
+          <del>IDR {formatIdr(product.oldPrice)}</del>
+        </p>
+        <p className={styles.itemMeta}>Ukuran {size} - Jumlah {quantity}</p>
+      </div>
+    </div>
+  );
+}
+
+export function Breadcrumb({ trail }: { trail: { label: string; href?: string }[] }) {
+  return (
+    <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
+      {trail.map((crumb, index) => (
+        <Fragment key={crumb.label}>
+          {index > 0 && <span aria-hidden="true">/</span>}
+          {crumb.href ? <Link href={crumb.href}>{crumb.label}</Link> : <span aria-current="page">{crumb.label}</span>}
+        </Fragment>
+      ))}
+    </nav>
+  );
+}

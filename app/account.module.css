@@ -1,0 +1,650 @@
+/* Shared styles for /login, /register, /wishlist and /profil/* (desktop only). */
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px var(--gutter) 72px;
+  font-size: 14px; /* base for text without its own size; matches the home/product type scale */
+}
+
+.breadcrumb {
+  display: flex;
+  gap: 3px;
+  color: #6e5f5f;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.breadcrumb a:hover {
+  color: #204478;
+}
+
+.breadcrumb [aria-current] {
+  color: #204478;
+  font-weight: 600;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.heading h1 {
+  font-size: 24px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.heading p {
+  color: #204478;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Login / register */
+.formWrap {
+  display: flex;
+  justify-content: center;
+}
+
+.form {
+  display: flex;
+  width: 560px;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #c7bdbd;
+  color: #0f0f0f;
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+}
+
+.input::placeholder {
+  color: #0f0f0f;
+}
+
+.input:focus-visible {
+  outline: 2px solid #204478;
+}
+
+.input[aria-invalid="true"] {
+  outline: 2px solid #dc5722;
+}
+
+.hint {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.error {
+  color: #b8441a;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.checkbox input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.box {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+}
+
+.checkbox input:checked + .box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: #204478 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.5l3.2 3L14 5.5' fill='none' stroke='%23fafafa' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+
+.checkbox input:focus-visible + .box {
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+}
+
+.link {
+  color: #204478;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.primary,
+.secondary {
+  display: flex;
+  min-height: 40px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.primary {
+  background: #204478;
+  color: #fafafa;
+}
+
+.secondary {
+  background: #c7bdbd;
+  color: #0f0f0f;
+}
+
+.primary:hover,
+.secondary:hover {
+  filter: brightness(1.1);
+}
+
+.switch {
+  color: #6e5f5f;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.switch a {
+  color: #204478;
+  font-weight: 600;
+}
+
+/* Wishlist */
+.wishlistTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+}
+
+.wishlistTitle h1 {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.wishlistTitle span {
+  color: #6e5f5f;
+  font-weight: 600;
+}
+
+.wishlistGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 148px);
+  gap: 28px 24px;
+}
+
+/* Wishlist cards are the shared ProductCard; only "Tambah ke Cart" sits below them. */
+.wishlistGrid .primary {
+  width: 100%;
+  min-height: 0;
+  font-size: 13px;
+}
+
+.empty .primary {
+  padding: 8px 16px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  color: #6e5f5f;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Profile, order list, order detail */
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.main {
+  display: flex;
+  width: 720px;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.aside {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.aside > h2 {
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.blockHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.blockHeader h2 {
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.subheading {
+  color: #204478;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 12px 24px;
+  font-size: 14px;
+}
+
+.details dt {
+  color: #6e5f5f;
+  font-weight: 500;
+}
+
+.details dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.statusProcessing {
+  color: #ab2975;
+}
+
+.statusDone {
+  color: #204478;
+}
+
+.statusCancelled {
+  color: #6e5f5f;
+}
+
+.totalColor {
+  color: #ab2975;
+}
+
+.divider {
+  width: 100%;
+  height: 2px;
+  margin: 0;
+  border: 0;
+  background: #c7bdbd;
+}
+
+.summaryList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.summaryRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.5;
+}
+
+.summaryRow > div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.summaryRow a {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.summaryRow a:hover {
+  color: #204478;
+}
+
+.summaryStatus {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.summaryMeta {
+  color: #6e5f5f;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.summaryTotal {
+  color: #b8441a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.orders {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.orderBody {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.orderBody .details {
+  flex: 1;
+}
+
+.orderItems {
+  display: flex;
+  width: 440px;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.orderItem {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.thumb {
+  position: relative;
+  width: 60.219px;
+  height: 72px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.orderItemText {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.orderItemText h3 {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.itemPrices {
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.itemPrices span {
+  color: #b8441a;
+  font-weight: 700;
+}
+
+.itemPrices del {
+  color: #6e5f5f;
+  font-weight: 500;
+}
+
+.itemMeta {
+  color: #ab2975;
+  font-weight: 500;
+}
+
+.statusBanner,
+.shippingCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #fafafa;
+}
+
+.statusBanner {
+  background: #204478;
+}
+
+.shippingCard {
+  background: #b8441a;
+}
+
+.statusBanner strong,
+.shippingCard strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.statusBanner p,
+.shippingCard p {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.bannerTag {
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.payment {
+  display: flex;
+  width: 106.989px;
+  height: 42px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 6.462px;
+  background: #00a9cf;
+}
+
+.paymentLogo {
+  position: relative;
+  width: 90.835px;
+  height: 25.846px;
+  overflow: hidden;
+}
+
+.paymentLogo img {
+  position: absolute;
+  top: -48.84%;
+  left: 0;
+  width: 100%;
+  height: 197.69%;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.actions > * {
+  flex: 1;
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  font-size: 14px;
+}
+
+.totalsRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.totalsRow dt {
+  color: #204478;
+  font-weight: 500;
+}
+
+.totalsRow dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.totalsRows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.grandTotal dt {
+  color: #b8441a;
+}
+
+.grandTotal dd strong {
+  display: block;
+  color: #ab2975;
+  font-size: 18px;
+}
+
+.grandTotal dd small {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.spaced {
+  margin-top: 12px;
+}
+
+.summaryItems {
+  width: 100%;
+  gap: 24px;
+}
+
+.totalsRow dd.light {
+  font-weight: 500;
+}
+
+/* ===================== Responsive (Figma tablet 71:8533…72:9430, mobile 71:8837…72:9874) ===================== */
+@media (max-width: 1023px) {
+  .columns {
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  .main,
+  .aside {
+    width: 100%;
+    flex: none;
+  }
+
+  .form {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .orderBody {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .orderItems {
+    width: 100%;
+  }
+
+  .wishlistGrid {
+    /* Cards stay near the desktop 148px: a column is added whenever one fits, up to 6 (phones: 4). */
+    --grid-gap-x: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(max(128px, calc((100% - 5 * var(--grid-gap-x)) / 6)), 1fr));
+    gap: 24px var(--grid-gap-x);
+  }
+}
+
+@media (max-width: 767px) {
+  .wishlistGrid {
+    --grid-gap-x: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(max(104px, calc((100% - 3 * var(--grid-gap-x)) / 4)), 1fr));
+    gap: 20px var(--grid-gap-x);
+  }
+
+  /* Key/value rows: label above value. */
+  .details {
+    grid-template-columns: 1fr;
+    row-gap: 2px;
+  }
+
+  .details dd {
+    margin-bottom: 10px;
+  }
+
+  /* Paired actions stack full width. */
+  .actions {
+    flex-direction: column;
+  }
+
+  .itemPrices {
+    flex-wrap: wrap;
+  }
+}
