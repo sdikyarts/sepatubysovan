@@ -1,5 +1,6 @@
 "use client";
 
+import { formText } from "@/lib/form";
 import { isEmail } from "@/lib/email";
 import Image from "next/image";
 import Link from "next/link";
@@ -29,8 +30,8 @@ export default function LoginPage() {
             onSubmit={async (event) => {
               event.preventDefault();
               const data = new FormData(event.currentTarget);
-              const email = String(data.get("email") ?? "").trim();
-              const password = String(data.get("password") ?? "");
+              const email = formText(data, "email").trim();
+              const password = formText(data, "password");
               if (!isEmail(email)) return setError("Masukkan email yang valid.");
               if (!password) return setError("Masukkan password Anda.");
               setPending(true);
