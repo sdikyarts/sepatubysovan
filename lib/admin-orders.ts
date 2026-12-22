@@ -120,38 +120,55 @@ export async function changeOrderStatus(
   if (input.from !== order.status) throw new OrderActionError("Status pesanan sudah berubah. Muat ulang halaman.", 409);
 
   const to = input.to as OrderStatus;
+  assertStepAllowed(actor, order, to);
+  const { courier, trackingNumber } = trackingFor(actor, order, to, input);
+  const note = input.note?.trim().slice(0, 300) || null;
+  await saveStatusChange(actor, order, to, { courier, trackingNumber, note });
+  return getAdminOrder(id);
+}
+
+/** Cancelling needs orders.cancel and a cancellable status; other moves must follow the shipping flow. */
+function assertStepAllowed(actor: Actor, order: AdminOrder, to: OrderStatus) {
   if (to === "Dibatalkan") {
     if (!can(actor.access, "orders.cancel")) throw new OrderActionError("Role Anda tidak bisa membatalkan pesanan.", 403);
     if (!canCancel(order.status)) throw new OrderActionError(`Pesanan berstatus ${order.status} tidak bisa dibatalkan.`);
-  } else {
-    if (!can(actor.access, "orders.update_status")) throw new OrderActionError("Role Anda tidak bisa mengubah status pesanan.", 403);
-    if (to !== nextStatus(order.shipping, order.status)) throw new OrderActionError("Langkah status ini tidak sesuai alur pengiriman pesanan.");
+    return;
   }
+  if (!can(actor.access, "orders.update_status")) throw new OrderActionError("Role Anda tidak bisa mengubah status pesanan.", 403);
+  if (to !== nextStatus(order.shipping, order.status)) throw new OrderActionError("Langkah status ini tidak sesuai alur pengiriman pesanan.");
+}
 
-  let courier = order.courier;
-  let trackingNumber = order.trackingNumber;
-  if (needsTracking(to)) {
-    if (!can(actor.access, "orders.edit_tracking")) throw new OrderActionError("Role Anda tidak bisa mengisi kurir dan nomor resi.", 403);
-    courier = input.courier?.trim() ?? "";
-    trackingNumber = input.trackingNumber?.trim() ?? "";
-    if (!courier || !trackingNumber) throw new OrderActionError("Isi nama kurir dan nomor resi untuk menandai pesanan dikirim.");
-    if (courier.length > 60 || trackingNumber.length > 60) throw new OrderActionError("Nama kurir dan nomor resi maksimal 60 karakter.");
-  }
-  const note = input.note?.trim().slice(0, 300) || null;
+/** Courier and tracking number to store: required (and checked) when the order ships, otherwise kept as is. */
+function trackingFor(actor: Actor, order: AdminOrder, to: OrderStatus, input: { courier?: string; trackingNumber?: string }) {
+  if (!needsTracking(to)) return { courier: order.courier, trackingNumber: order.trackingNumber };
+  if (!can(actor.access, "orders.edit_tracking")) throw new OrderActionError("Role Anda tidak bisa mengisi kurir dan nomor resi.", 403);
+  const courier = input.courier?.trim() ?? "";
+  const trackingNumber = input.trackingNumber?.trim() ?? "";
+  if (!courier || !trackingNumber) throw new OrderActionError("Isi nama kurir dan nomor resi untuk menandai pesanan dikirim.");
+  if (courier.length > 60 || trackingNumber.length > 60) throw new OrderActionError("Nama kurir dan nomor resi maksimal 60 karakter.");
+  return { courier, trackingNumber };
+}
 
+/** Updates the order and logs the event in one transaction; fails if someone else moved it first. */
+async function saveStatusChange(
+  actor: Actor,
+  order: AdminOrder,
+  to: OrderStatus,
+  { courier, trackingNumber, note }: { courier: string | null; trackingNumber: string | null; note: string | null },
+) {
   const client = await db.connect();
   try {
     await client.query("begin");
     const updated = await client.query(
       "update orders set status = $1, courier = $2, tracking_number = $3, updated_at = now() where id = $4 and status = $5",
-      [to, courier, trackingNumber, id, order.status],
+      [to, courier, trackingNumber, order.id, order.status],
     );
     if (updated.rowCount !== 1) throw new OrderActionError("Status pesanan sudah berubah. Muat ulang halaman.", 409);
     // Shipping events record courier and tracking number ahead of the staff note.
     const eventNote = needsTracking(to) ? [courier, trackingNumber, note].filter(Boolean).join(" · ") : note;
     await client.query(
       "insert into order_events (order_id, status, note, actor_user_id, actor_name) values ($1, $2, $3, $4, $5)",
-      [id, to, eventNote, actor.id, actor.name],
+      [order.id, to, eventNote, actor.id, actor.name],
     );
     await client.query("commit");
   } catch (error) {
@@ -160,7 +177,6 @@ export async function changeOrderStatus(
   } finally {
     client.release();
   }
-  return getAdminOrder(id);
 }
 
 /** Corrects the courier / tracking number on an order that is already Dikirim. */
