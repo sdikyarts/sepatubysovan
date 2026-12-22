@@ -1,0 +1,86 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState, type CSSProperties } from "react";
+import shared from "./components/shared.module.css";
+import styles from "./home.module.css";
+
+// Hero slides: same layout as the original "Koleksi Terbaru" hero; only colour and photo change.
+// Colours: the Figma hero backgrounds (19:994, 54:1010, 54:1084, 54:1158). Unisex uses #6e5f5f,
+// a deeper shade of the Figma grey #948181, because the yellow title on #948181 is 2.81:1
+// (fails even large-text AA); on #6e5f5f it is 4.64:1.
+const SLIDES = [
+  { id: "terbaru", title: "Koleksi Terbaru", href: "/produk", color: "#1e1e20", image: "/home/new-balance-mrcx3fd.png", alt: "Sepatu lari New Balance hitam dan kuning" },
+  { id: "men", title: "Koleksi Men", href: "/produk/men", color: "#204478", image: "/home/hoka-cielo-x1.png", alt: "Sepatu lari HOKA biru muda" },
+  { id: "women", title: "Koleksi Women", href: "/produk/women", color: "#ab2975", image: "/home/puma-playstation.png", alt: "Sepatu Puma x PlayStation putih dan biru" },
+  { id: "unisex", title: "Koleksi Unisex", href: "/produk/unisex", color: "#6e5f5f", image: "/home/skechers-256009.png", alt: "Sepatu Skechers abu-abu dan hitam" },
+] as const;
+
+const INTERVAL = 6000;
+
+export default function HeroCarousel() {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false); // the visitor pressed "Jeda"
+  const [holding, setHolding] = useState(false); // pointer or keyboard focus is in the hero
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const slide = SLIDES[index];
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  const autoplay = !paused && !holding && !reducedMotion;
+  useEffect(() => {
+    if (!autoplay) return;
+    const timer = window.setTimeout(() => setIndex((i) => (i + 1) % SLIDES.length), INTERVAL);
+    return () => window.clearTimeout(timer);
+  }, [autoplay, index]);
+
+  return (
+    <section
+      className={styles.hero}
+      data-navbar-hero
+      aria-roledescription="carousel"
+      aria-label="Koleksi sepatubysovan"
+      style={{ "--hero-bg": slide.color } as CSSProperties}
+      onPointerEnter={() => setHolding(true)}
+      onPointerLeave={() => setHolding(false)}
+      onFocus={() => setHolding(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHolding(false);
+      }}
+    >
+      <div className={styles.heroImage}>
+        {SLIDES.map((s, i) => (
+          <div key={s.id} className={`${shared.crop} ${styles.heroSlide}`} data-active={i === index} aria-hidden={i !== index}>
+            <Image src={s.image} alt={i === index ? s.alt : ""} fill sizes="828px" priority={i === 0} />
+          </div>
+        ))}
+      </div>
+      <div className={styles.heroGradient} />
+      <div className={styles.heroText} aria-live={autoplay ? "off" : "polite"}>
+        <h1>
+          <span key={slide.id} className={styles.heroTitle}>{slide.title}</span>
+        </h1>
+        <Link href={slide.href} className={styles.heroButton}>Belanja Sekarang</Link>
+      </div>
+      <div className={styles.heroControls}>
+        <div className={styles.heroDots} role="group" aria-label="Pilih koleksi">
+          {SLIDES.map((s, i) => (
+            <button key={s.id} type="button" aria-label={s.title} aria-pressed={i === index} onClick={() => setIndex(i)} />
+          ))}
+        </div>
+        {!reducedMotion && (
+          <button type="button" className={styles.heroPause} onClick={() => setPaused((p) => !p)}>
+            {paused ? "Putar" : "Jeda"}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}

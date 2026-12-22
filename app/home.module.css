@@ -1,603 +1,339 @@
-﻿.home {
-  --orange: #dc5722;
-  --yellow: #f2e295;
-  --blue: #204478;
-  --muted: #948181;
-  --paper: #fafafa;
-  --header-height: 54px;
-  --hero-title-size: clamp(28px, 4.21875vw, 54px);
-  --theme-easing: cubic-bezier(0.45, 0, 0.2, 1);
-  --theme-transition: 560ms var(--theme-easing);
-
-  min-height: 100vh;
-  background: var(--paper);
-  color: #0f0f0f;
-  font-weight: 600;
-}
-
-.home :focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
-
-.header,
-.mobileNav {
-  background: var(--paper);
-  background: color-mix(in srgb, var(--paper) 85%, transparent);
-  backdrop-filter: blur(14px);
-}
-
-.header {
-  --navbar-transition: 200ms var(--theme-easing);
-  position: fixed;
-  z-index: 1;
-  inset: 0 0 auto;
-  display: flex;
-  height: var(--header-height);
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 48px;
-}
-
-.navigation {
-  display: flex;
-  gap: 16px;
-  color: var(--muted);
-}
-
-.navigation button,
-.moreButton {
-  cursor: pointer;
-}
-
-.navigation button {
-  transition: color var(--navbar-transition);
-}
-
-.navigation button:is(:hover, :focus-visible) {
-  color: var(--hero-background, inherit);
-}
-
-.navigation .unisexHero:is(:hover, :focus-visible) {
-  color: #66464a;
-}
-
-.navigation .kidsNav:is(:hover, :focus-visible) {
-  color: #307644;
-}
-
-.navigation button[aria-pressed="true"] {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.wordmark {
-  width: 178px;
-  text-align: center;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.wordmark span:first-child {
-  color: var(--orange);
-}
-
-.wordmark span:last-child {
-  color: var(--blue);
-}
-
-.desktopIcons {
-  display: grid;
-  width: 236px;
-  grid-template-columns: 20px 22px 20px 20px;
-  justify-content: end;
-  gap: 15px;
-}
-
-.desktopIcons span {
-  height: 21px;
-  background-color: var(--muted);
-  mask-position: center;
-  mask-repeat: no-repeat;
-  mask-size: contain;
-  transition: background-color var(--navbar-transition);
-}
-
-.desktopIcons span:hover {
-  background-color: var(--blue);
-}
-
+/* Hero: one layout for every slide (Koleksi Terbaru / Men / Women / Unisex); only the
+   colour (--hero-bg) and the photo change. Slide changes "smart animate": the colour and
+   every gradient built from it blend, the photos cross-fade with a small drift, the title
+   slides in, the button stays put. 600ms ease, slower than hovers because it's a scene change. */
 .hero {
-  --hero-background: var(--orange);
-  --hero-inline-padding: 10%;
   position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 400px) min(34vw, 400px);
-  justify-content: center;
-  gap: 14px;
-  height: 392px;
-  padding: 86px var(--hero-inline-padding) 36px;
-  background-color: var(--hero-background);
-  color: var(--yellow);
-  touch-action: pan-y pinch-zoom;
-  transition: background-color var(--theme-transition);
-}
-
-.heroContent {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 12px;
-}
-
-.hero h1 {
-  display: grid;
-  align-items: end;
-  font-size: var(--hero-title-size);
-  line-height: 1;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.slideText {
-  grid-area: 1 / 1;
-  opacity: 0;
-  translate: 0 6px;
-  pointer-events: none;
-  transition: opacity var(--theme-transition), translate var(--theme-transition);
-}
-
-.slideText[data-active="true"] {
-  opacity: 1;
-  translate: none;
-  pointer-events: auto;
-}
-
-.slideCount,
-.previousSlide,
-.nextSlide {
-  background: color-mix(in srgb, var(--yellow) 62%, transparent);
-  color: color-mix(in srgb, var(--hero-background) 45%, #000);
-}
-
-.slideCount {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  place-items: center;
-  inline-size: 3.5em;
-  block-size: 36px;
-  padding: 8px 12px;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 20px;
-  font-variant-numeric: tabular-nums;
-  transition: color var(--theme-transition);
-}
-
-.slideCount span {
-  text-box: trim-both cap alphabetic;
-}
-
-.heroImage,
-.productImage {
-  position: relative;
+  height: 440px;
   overflow: hidden;
+  border-radius: 0 0 18px 18px;
+  background: var(--hero-bg);
+  transition: --hero-bg 600ms ease;
 }
 
 .heroImage {
-  width: calc(100% - 2px);
-  height: 100%;
-  justify-self: center;
+  position: absolute;
+  top: -190.5px;
+  /* Anchored to the content column (not the window edge) so it stays close to the text on wide screens. */
+  right: calc(var(--gutter) - 32px);
+  width: 743px;
+  height: 888.4px;
+  overflow: hidden;
 }
 
-.heroFrame {
-  position: absolute;
-  inset: 0;
+.heroSlide {
   opacity: 0;
-  scale: 1.035;
-  transition: opacity var(--theme-transition), scale var(--theme-transition);
+  transform: translateX(24px) scale(1.02);
+  transition: opacity 600ms ease, transform 600ms ease;
 }
 
-.heroFrame[data-active="true"] {
-  z-index: 1;
+.heroSlide[data-active="true"] {
   opacity: 1;
-  scale: 1;
+  transform: none;
 }
 
-.heroCrop,
-.productCrop,
-.pumaCrop {
+/* Fades the photo's right edge into the hero background, matching the left-side fade. */
+.heroImage::after {
   position: absolute;
+  z-index: 1; /* above the animated photo layers (their transforms create stacking contexts) */
+  top: 0;
+  right: -1px; /* overlap the frame edge by a pixel so no seam shows */
+  bottom: 0;
+  width: 265px;
+  background: linear-gradient(to left, var(--hero-bg) 15%, color-mix(in srgb, var(--hero-bg) 60%, transparent) 50%, transparent);
+  content: "";
 }
 
-.heroCrop {
-  top: 50%;
-  left: -3.57%;
-  width: 107.25%;
-  aspect-ratio: 0.8;
-  transform: translateY(-47.41%);
-}
-
-.heroFrame.newestHero .heroCrop {
-  left: -3.78%;
-  width: 107.56%;
-  transform: translateY(-57.52%);
-}
-
-.mensHero {
-  --hero-background: #1e7da0;
-}
-
-.womensHero {
-  --hero-background: #a01e57;
-}
-
-.heroFrame.womensHero .heroCrop {
-  left: -3.68%;
-  width: 107.36%;
-}
-
-.unisexHero {
-  --hero-background: var(--muted);
-}
-
-.previousSlide,
-.nextSlide {
+.heroGradient {
   position: absolute;
-  z-index: 2;
-  top: 56%;
-  display: grid;
-  padding: 12px;
-  place-items: center;
-  cursor: pointer;
-  transition: background-color 180ms ease, color var(--theme-transition);
+  top: 0;
+  right: calc(var(--gutter) - 32px + 371.9px); /* tracks .heroImage so the fade stays on the photo's left edge */
+  width: 897.1px;
+  height: 440px;
+  background: linear-gradient(90deg,
+    var(--hero-bg) 59.056%,
+    color-mix(in srgb, var(--hero-bg) 99.5%, transparent) 62.468%,
+    color-mix(in srgb, var(--hero-bg) 96.5%, transparent) 65.88%,
+    color-mix(in srgb, var(--hero-bg) 89.6%, transparent) 69.292%,
+    color-mix(in srgb, var(--hero-bg) 79%, transparent) 72.704%,
+    color-mix(in srgb, var(--hero-bg) 65.3%, transparent) 76.116%,
+    color-mix(in srgb, var(--hero-bg) 50%, transparent) 79.528%,
+    color-mix(in srgb, var(--hero-bg) 34.7%, transparent) 82.94%,
+    color-mix(in srgb, var(--hero-bg) 21%, transparent) 86.352%,
+    color-mix(in srgb, var(--hero-bg) 10.4%, transparent) 89.764%,
+    color-mix(in srgb, var(--hero-bg) 3.5%, transparent) 93.176%,
+    color-mix(in srgb, var(--hero-bg) 0.5%, transparent) 96.588%,
+    transparent 100%);
 }
 
-:is(.previousSlide, .nextSlide) svg {
-  width: 20px;
-  height: 20px;
-  scale: 1.95;
+.heroText {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 28px;
+  padding: calc(var(--nav-top) + var(--nav-h)) var(--gutter) 32px;
+  box-sizing: border-box;
+  width: calc(var(--gutter) + 720px);
 }
 
-.previousSlide {
-  inset-inline-start: var(--hero-inline-padding);
-}
-
-.previousSlide svg {
-  rotate: 180deg;
-}
-
-.nextSlide {
-  inset-inline-end: var(--hero-inline-padding);
-}
-
-.hero :is(.previousSlide, .nextSlide):is(:hover, :focus-visible) {
-  background-color: color-mix(in srgb, var(--yellow) 75%, transparent);
-}
-
-.mobileNav,
-.searchButton,
-.searchForm {
-  display: none;
-}
-
-.productCrop,
-.pumaCrop {
-  top: -3.16%;
-  left: -3.57%;
-  width: 107.25%;
-  height: 112.13%;
-}
-
-.pumaCrop {
-  left: -3.68%;
-  width: 107.36%;
-  height: 112.22%;
-}
-
-.shopButton,
-.moreButton {
-  display: inline-flex;
-  align-items: center;
-  font-weight: 700;
-  line-height: 1;
-  text-transform: uppercase;
+.heroText h1 {
+  color: #f2e295;
+  font-size: 58px;
   white-space: nowrap;
+  font-weight: 700;
+  line-height: 60px;
+  text-transform: uppercase;
 }
 
-.shopButton {
-  min-height: 44px;
-  padding: 7px 12px;
-  background: var(--yellow);
-  color: var(--hero-background);
-  font-size: 20px;
-  transition: color var(--theme-transition);
+/* The title re-mounts per slide (React key) and slides up into place. */
+.heroTitle {
+  display: block;
+  animation: heroTitleIn 600ms ease both;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .navigation button,
-  .desktopIcons span,
-  .hero,
-  .heroFrame,
-  .slideText,
-  .slideCount,
-  .shopButton,
-  .previousSlide,
-  .nextSlide {
-    transition: none;
+@keyframes heroTitleIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }
 
-.collection {
-  --product-width: 160px;
-  display: grid;
-  gap: 24px;
-  padding: 24px 48px;
-  scroll-margin-top: var(--header-height);
+.heroButton {
+  padding: 12px 20px;
+  white-space: nowrap;
+  border-radius: 12px;
+  background: #b4b0ae;
+  color: #1e1e20 !important;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 18px;
+  text-transform: uppercase;
 }
 
-.collectionHeader {
+.heroButton:hover {
+  background: #f2e295;
+}
+
+/* Slide controls: bottom of the text column. Short bars, the current one wider and in the
+   title colour; plus a pause button (motion longer than 5s needs one). */
+.heroControls {
+  position: absolute;
+  bottom: 24px;
+  left: var(--gutter);
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
 }
 
-.collectionHeader h2 {
-  color: var(--orange);
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-.moreButton {
-  min-height: 44px;
-  padding: 8px 14px;
-  background: var(--orange);
-  color: var(--paper);
-  font-size: 16px;
-}
-
-.moreButton:focus-visible {
-  outline-color: var(--blue);
-}
-
-.productRow {
+.heroDots {
   display: flex;
-  gap: 24px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  gap: 6px;
 }
 
-.product {
-  flex: 0 0 var(--product-width);
+.heroDots button {
+  display: flex;
+  width: 32px;
+  height: 24px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
-.product a {
-  display: grid;
-  gap: 8px;
+.heroDots button::before {
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(250 250 250 / 0.45);
+  content: "";
+  transition: background-color 200ms ease;
 }
 
-.product a:focus-visible {
-  outline-offset: -2px;
+.heroDots button:hover::before {
+  background: rgb(250 250 250 / 0.8);
 }
 
-.productImage {
-  aspect-ratio: 192 / 230;
+.heroDots button[aria-pressed="true"]::before {
+  background: #f2e295;
 }
 
-.productDetails,
-.productName,
-.productPrices {
-  display: grid;
-  align-content: start;
-  line-height: 1.5;
+.heroPause {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fafafa;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.productDetails,
-.productName {
-  gap: 4px;
+.heroPause:hover {
+  text-decoration: underline;
 }
 
-.productName {
-  min-height: 74px;
+.heroDots button:focus-visible,
+.heroPause:focus-visible,
+.heroButton:focus-visible {
+  outline: 2px solid #f2e295;
+  outline-offset: 3px;
 }
 
-.productName p {
-  color: var(--blue);
-  font-size: 14px;
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .heroSlide {
+    transition: none;
+  }
+
+  .heroTitle {
+    animation: none;
+  }
 }
 
-.productName h3,
-.productPrices p {
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.productName h3 {
-  overflow-wrap: anywhere;
-  text-transform: uppercase;
-}
-
-.productPrices {
-  gap: 3px;
-}
-
-.productPrices p {
-  color: var(--orange);
-}
-
-.productPrices del {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.footer {
-  padding: 36px 96px;
-  background: var(--blue);
-  color: var(--paper);
-  text-align: center;
-}
-
+/* Hero, tablet (Figma 68:5163): same layout, shoe at 75%, two-line title. */
 @media (max-width: 1023px) {
-  .header {
-    padding-inline: 24px;
-  }
-}
-
-@media (max-width: 767px) {
-  .home {
-    --header-height: 120px;
-    --hero-title-size: clamp(24px, 9vw, 36px);
-  }
-
-  .header {
-    padding: 78px 24px 12px;
-  }
-
-  .navigation,
-  .desktopIcons {
-    display: none;
-  }
-
-  .searchButton {
-    display: grid;
-    width: 44px;
-    height: 44px;
-    margin-right: -11px;
-    place-items: center;
-    cursor: pointer;
-  }
-
-  .searchForm {
-    position: absolute;
-    inset: 100% 0 auto;
-    display: flex;
-    padding: 8px 24px 12px;
-    background: var(--paper);
-  }
-
-  .searchForm input {
-    width: 100%;
-    padding: 8px 12px;
-    border: 1px solid var(--muted);
-  }
-
   .hero {
-    --hero-inline-padding: 28px;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: 8px;
     height: 400px;
-    padding: 144px var(--hero-inline-padding) 24px;
-  }
-
-  .heroContent {
-    gap: 8px;
   }
 
   .heroImage {
-    width: 100%;
-    max-width: 92%;
+    top: -133px;
+    width: 557px;
+    height: 666px;
   }
 
-  .shopButton {
-    padding-inline: 10px;
-    font-size: 16px;
+  .heroImage::after {
+    width: 198px;
   }
 
-  .previousSlide,
-  .nextSlide {
-    top: auto;
-    bottom: 28px;
+  .heroGradient {
+    right: calc(var(--gutter) - 32px + 279px);
+    width: 673px;
+    height: 400px;
   }
 
-  .collection {
-    gap: 16px;
-    padding: 16px 24px 20px;
+  .heroText {
+    width: calc(var(--gutter) + 380px);
   }
 
-  .collectionHeader h2 {
-    font-size: 18px;
-    line-height: 20px;
+  .heroText h1 {
+    font-size: 48px;
+    line-height: 52px;
+    white-space: normal;
+  }
+}
+
+/* Hero, mobile (Figma 68:5640): shoe on top, fade up from the bottom, title and button
+   at the bottom, slide controls under the button. */
+@media (max-width: 767px) {
+  .hero {
+    height: 540px;
   }
 
-  .moreButton {
-    padding: 6px 10px;
-    font-size: 13px;
+  .heroImage {
+    top: calc(var(--nav-top) + var(--nav-h) - 24px);
+    right: 0;
+    left: 0;
+    width: auto;
+    height: 380px;
   }
 
-  .productRow {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, var(--product-width)));
-    gap: 16px;
-    overflow: visible;
-  }
-
-  .productRow[data-expanded="false"] .product:nth-child(n + 5) {
+  .heroImage::after {
     display: none;
   }
 
-  .product a {
-    gap: 7.2px;
+  .heroGradient {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    height: 260px;
+    background: linear-gradient(to top, var(--hero-bg) 45%, color-mix(in srgb, var(--hero-bg) 60%, transparent) 75%, transparent);
   }
 
-  .productImage {
-    aspect-ratio: 6 / 5;
+  .heroText {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 20px;
+    padding: 0 var(--gutter) 64px;
   }
 
-  .productCrop,
-  .pumaCrop {
-    top: -31%;
-    height: 161%;
+  .heroText h1 {
+    font-size: 40px;
+    line-height: 44px;
+    white-space: normal;
   }
 
-  .productDetails,
-  .productName {
-    gap: 2.88px;
-    font-size: 12px;
-  }
-
-  .productName p,
-  .productPrices del {
-    font-size: 12px;
-  }
-
-  .productName {
-    min-height: 60px;
-  }
-
-  .productName h3,
-  .productPrices p {
-    font-size: 14px;
-  }
-
-  .productPrices {
-    gap: 2.16px;
-  }
-
-  .footer {
-    padding: 24px 24px 90px;
-    font-size: 12px;
-  }
-
-  .mobileNav {
-    position: fixed;
-    z-index: 2;
-    inset: auto 0 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    padding: 5px 12px max(17px, env(safe-area-inset-bottom));
-  }
-
-  .mobileNav > * {
-    display: grid;
-    min-height: 44px;
-    place-items: center;
+  .heroControls {
+    bottom: 20px;
   }
 }
+
+/* Product sections */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px var(--gutter) 28px;
+  scroll-margin-top: 24px;
+}
+
+/* Last section (Unisex) to footer matches the 32px gap from the hero to the first section. */
+.section:last-child {
+  padding-bottom: 32px;
+}
+
+.themeNewest {
+  --accent: #b8441a;
+  padding-top: 32px;
+}
+
+.themeMen {
+  --accent: #204478;
+}
+
+.themeWomen {
+  --accent: #ab2975;
+}
+
+.themeUnisex {
+  --accent: #6e5f5f; /* deeper Figma grey: white text and the title need 4.5:1 */
+}
+
+.sectionHeader {
+  display: flex;
+  height: 42px;
+  align-items: center;
+  gap: 48px;
+}
+
+.sectionHeader h2 {
+  flex: 1;
+  color: var(--accent);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 24px;
+  text-transform: uppercase;
+}
+
+.sectionButton {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fafafa !important;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 14px;
+  text-transform: uppercase;
+}
+
+.sectionButton:hover {
+  filter: brightness(1.15);
+}
+

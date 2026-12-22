@@ -1,0 +1,631 @@
+/* Light navbar ends at y=176; Figma content starts at y=208. */
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px var(--gutter) 36px;
+  font-size: 14px; /* base for text without its own size; matches the home/product type scale */
+}
+
+.breadcrumb {
+  display: flex;
+  gap: 3px;
+  color: #6e5f5f;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.breadcrumb a:hover {
+  color: #204478;
+}
+
+.crumbCurrent {
+  color: #204478;
+  font-weight: 600;
+}
+
+/* Listing */
+.listing {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+  padding-bottom: 36px;
+}
+
+.filters {
+  display: flex;
+  width: 240px;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.filterTitle {
+  color: #ab2975;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.filterGroup,
+.accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 0; /* the title-to-content gap lives on .panel so it closes with it */
+}
+
+/* Accordion body slides open/closed (same 200ms ease as the navbar hover).
+   Content stays mounted; inert stops focus/clicks while closed. */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: 0;
+  opacity: 0;
+  transition: grid-template-rows 200ms ease, margin-top 200ms ease, opacity 200ms ease;
+}
+
+.panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  margin-top: 18px;
+  opacity: 1;
+}
+
+.filterGroup .panel[data-open="true"] {
+  margin-top: 12px;
+}
+
+.panelInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.filterToggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #204478;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chevron {
+  transform: rotate(-90deg);
+  transition: transform 200ms ease;
+}
+
+.filterToggle[aria-expanded="false"] .chevron {
+  transform: rotate(90deg);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.checkbox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.checkbox input {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  opacity: 0;
+}
+
+.checkbox:has(input:focus-visible) img {
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.range {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 5px;
+}
+
+.rangeTrack {
+  position: relative;
+  height: 8px;
+  border-radius: 12px;
+  background: #dc5722;
+}
+
+.rangeTrack input {
+  position: absolute;
+  top: -5px;
+  left: 0;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+  appearance: none;
+}
+
+.rangeTrack input::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 12px;
+  background: #dc5722;
+  cursor: pointer;
+  pointer-events: auto;
+  appearance: none;
+}
+
+.rangeTrack input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 12px;
+  background: #dc5722;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.rangeTrack input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+}
+
+.rangeLabels {
+  display: flex;
+  justify-content: space-between;
+  color: #6e5f5f;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.results {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.resultsTitle {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  text-transform: uppercase;
+}
+
+.resultsTitle span {
+  margin-left: 10px;
+  color: #6e5f5f;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 148px);
+  column-gap: 24px;
+  row-gap: 28px;
+}
+
+.empty {
+  color: #6e5f5f;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Product detail */
+.detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 36px;
+}
+
+.gallery {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.mainImage {
+  position: relative;
+  width: 428.233px;
+  height: 512.009px;
+  overflow: hidden;
+  border-radius: 23.991px;
+}
+
+.thumbs {
+  display: flex;
+  height: 512px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.thumb {
+  position: relative;
+  width: 80.207px;
+  height: 95.898px;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 10.175px;
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.thumb[data-active="true"],
+.thumb:hover {
+  opacity: 1;
+}
+
+.info {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.buyBox {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.productTitle {
+  font-size: 26px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.priceRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.priceRow span {
+  color: #b8441a;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.priceRow del {
+  color: #6e5f5f;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field legend {
+  float: left;
+  margin-bottom: 8px;
+  padding: 0;
+  color: #204478;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sizes,
+.quantity {
+  display: flex;
+  clear: both;
+  align-items: center;
+  gap: 8px;
+}
+
+.size {
+  width: 40px;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: #6e5f5f; /* white size label needs 4.5:1 */
+  color: #fafafa;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.size[data-selected="true"] {
+  background: #ab2975;
+}
+
+.size:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.quantity button {
+  display: flex;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.quantity button:hover:not(:disabled) {
+  filter: brightness(0.9);
+}
+
+/* + and − share one colour (#948181); a disabled button is that colour at 50%. */
+.quantity button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.quantity output {
+  width: 80px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #c7bdbd;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.addToCart {
+  flex: 1;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: #204478;
+  color: #fafafa;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.addToCart:hover {
+  background: #2b5594;
+}
+
+.wishButton {
+  display: flex;
+  width: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: #948181;
+  cursor: pointer;
+}
+
+.wishButton[data-active="true"] {
+  background: #ab2975;
+}
+
+.addedNote {
+  margin-top: -12px;
+  color: #204478;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.addedNote a {
+  text-decoration: underline;
+}
+
+.infoSections {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.specs {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.specs > div {
+  display: contents;
+}
+
+.specs dt {
+  color: #6e5f5f;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.specs dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.specs em {
+  font-style: italic;
+}
+
+.policies {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.policies li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.policies img {
+  flex-shrink: 0;
+}
+
+.rowSection {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px var(--gutter);
+}
+
+.rowSectionLast {
+  padding-bottom: 72px;
+}
+
+.rowHeader {
+  display: flex;
+  height: 42px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rowTitle {
+  color: #b8441a;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 24px;
+  text-transform: uppercase;
+}
+
+.rowButton {
+  padding: 12px;
+  border-radius: 12px;
+  background: #b8441a;
+  color: #fafafa;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 14px;
+  text-transform: uppercase;
+}
+
+.rowButton:hover {
+  filter: brightness(1.15);
+}
+
+.rowTitle[data-accent="related"] {
+  color: #ab2975;
+}
+
+/* ===================== Responsive (Figma tablet 68:6116/68:7071, mobile 68:6593/68:7539) ===================== */
+@media (max-width: 1023px) {
+  /* Listing: filters become a full-width section above the results. */
+  .listing {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .filters {
+    width: 100%;
+  }
+
+  .grid {
+    /* Cards stay near the desktop 148px: a column is added whenever one fits, up to 6 (phones: 4). */
+    --grid-gap-x: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(max(128px, calc((100% - 5 * var(--grid-gap-x)) / 6)), 1fr));
+    gap: 24px var(--grid-gap-x);
+  }
+
+  /* Product detail: gallery on top (photo + thumbnail column), buying info below. */
+  .detail {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .gallery {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .mainImage {
+    width: auto;
+    max-width: 600px;
+    height: auto;
+    flex: 1;
+    aspect-ratio: 428 / 512;
+  }
+
+  .thumbs {
+    height: auto;
+    gap: 12px;
+  }
+
+  .thumb {
+    width: 96px;
+    height: 115px;
+  }
+
+  .info {
+    width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .grid {
+    --grid-gap-x: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(max(104px, calc((100% - 3 * var(--grid-gap-x)) / 4)), 1fr));
+    gap: 20px var(--grid-gap-x);
+  }
+
+  .gallery {
+    gap: 12px;
+  }
+
+  .thumbs {
+    gap: 8px;
+  }
+
+  .thumb {
+    width: 64px;
+    height: 77px;
+  }
+
+  /* Old price wraps under the price when there's no room. */
+  .priceRow {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  /* Detail Barang: label above value. */
+  .specs {
+    grid-template-columns: 1fr;
+    row-gap: 2px;
+  }
+
+  .specs dd {
+    margin-bottom: 10px;
+  }
+
+  .specs dt {
+    white-space: normal;
+  }
+
+  .rowHeader {
+    height: auto;
+    gap: 16px;
+  }
+}
