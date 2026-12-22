@@ -1,0 +1,761 @@
+/* Cart + checkout flow (Figma 37:508, 40:945, 42:1343, 43:1615, 43:1952, 43:2188, 46:569). Desktop-only. */
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px var(--gutter) 72px;
+  font-size: 14px; /* base for text without its own size; matches the home/product type scale */
+}
+
+.breadcrumb {
+  display: flex;
+  gap: 3px;
+  color: #6e5f5f;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.breadcrumb a:hover {
+  color: #0f0f0f;
+}
+
+.breadcrumb [aria-current] {
+  color: #204478;
+  font-weight: 600;
+}
+
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.left {
+  display: flex;
+  width: 720px;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.titleBlock h1 {
+  font-size: 24px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.titleBlock p {
+  color: #204478;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Cart items */
+.cartItems {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.cartItems > li + li::before {
+  display: block;
+  width: 723px;
+  height: 3px;
+  margin: 0 -1.5px 24px;
+  background: url(/cart/divider.svg) no-repeat;
+  content: "";
+}
+
+.cartItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 24px;
+}
+
+.cartThumb {
+  position: relative;
+  width: 120.282px;
+  height: 143.813px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 6.738px;
+}
+
+.cartItemBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.itemInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.itemName {
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.itemName a:hover {
+  color: #204478;
+}
+
+.itemNameSmall {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.prices {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.prices del {
+  color: #6e5f5f;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.priceLarge,
+.priceSmall {
+  color: #b8441a;
+  font-weight: 700;
+}
+
+.priceLarge {
+  font-size: 18px;
+}
+
+.priceSmall {
+  font-size: 14px;
+}
+
+.variant {
+  color: #ab2975;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.cartControls {
+  display: flex;
+  height: 40px;
+  justify-content: space-between;
+}
+
+.cartControls button {
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.cartControls button img {
+  display: block;
+}
+
+.cartControls button:hover:not(:disabled) {
+  filter: brightness(0.9);
+}
+
+.cartControls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.quantity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quantity output {
+  display: flex;
+  width: 80px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #c7bdbd;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Summary column */
+.summary {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.summary h2 {
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.summaryItems {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.summaryItems li {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.summaryThumb {
+  position: relative;
+  width: 60.219px;
+  height: 72px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.promo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.promo input {
+  min-width: 0;
+  flex: 1;
+}
+
+.promo button {
+  width: 122px;
+}
+
+.promoMessage {
+  width: 100%;
+  color: #b8441a;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.totals dt {
+  color: #204478;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.totals dd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.totals strong {
+  font-weight: 700;
+}
+
+.upper {
+  text-transform: uppercase;
+}
+
+.totals .totalRow {
+  margin-top: 16px;
+}
+
+.totalRow dt {
+  color: #b8441a;
+}
+
+.totalRow strong {
+  color: #ab2975;
+  font-size: 18px;
+}
+
+.totalRow small {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.actionStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.note {
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Buttons and fields */
+.primaryButton,
+.secondaryButton {
+  display: flex;
+  width: 100%;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: #204478;
+  color: #fafafa;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.secondaryButton {
+  background: #c7bdbd;
+  color: #0f0f0f;
+}
+
+.primaryButton:hover:not(:disabled),
+.secondaryButton:hover {
+  filter: brightness(1.15);
+}
+
+.primaryButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.fields,
+.addressGrid {
+  display: grid;
+  gap: 12px;
+}
+
+.addressGrid {
+  grid-template-columns: 1fr 1fr;
+}
+
+.span2 {
+  grid-column: span 2;
+}
+
+.fields input,
+.addressGrid input,
+.promo input {
+  height: 40px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #c7bdbd;
+  color: #0f0f0f;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.fields input::placeholder,
+.addressGrid input::placeholder,
+.promo input::placeholder {
+  color: #0f0f0f;
+}
+
+.fields input:focus-visible,
+.addressGrid input:focus-visible,
+.promo input:focus-visible {
+  outline: 2px solid #204478;
+}
+
+.fieldHint {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  background: url(/cart/checkbox.svg) no-repeat center / 18px 18px;
+  cursor: pointer;
+}
+
+.checkbox input:checked {
+  border-radius: 2px;
+  background: #204478;
+  box-shadow: inset 0 0 0 4px #204478, inset 0 0 0 9px #fafafa;
+}
+
+.checkbox input:focus-visible {
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+}
+
+.error {
+  color: #b8441a;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Checkout steps */
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stepHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stepHeader h2 {
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.editLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #204478;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.editLink:hover {
+  text-decoration: underline;
+}
+
+.editMuted {
+  color: #6e5f5f;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.subsection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.step > .subsection + .subsection {
+  margin-top: 12px;
+}
+
+.subheading,
+.subheadingAccent {
+  color: #204478;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.subheadingAccent {
+  color: #ab2975;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 12px 24px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.details > div {
+  display: contents;
+}
+
+.details dt {
+  color: #6e5f5f;
+  font-weight: 500;
+}
+
+.details dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.status {
+  color: #ab2975;
+}
+
+/* Shipping */
+.shippingGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.shippingCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  color: #fafafa;
+  text-align: left;
+}
+
+button.shippingCard {
+  cursor: pointer;
+}
+
+.shippingGrid[data-has-selection="true"] .shippingCard[aria-checked="false"] {
+  opacity: 0.45;
+}
+
+.shippingCard[aria-checked="true"] {
+  outline: 3px solid #0f0f0f;
+  outline-offset: 2px;
+}
+
+.shippingCard:focus-visible {
+  outline: 3px solid #204478;
+  outline-offset: 2px;
+}
+
+.shippingWide {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.shippingLabel {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.shippingEta {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.shippingCost {
+  width: 100%;
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+/* Payment */
+.paymentGroups {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.paymentRow {
+  display: flex;
+  gap: 12px;
+}
+
+.paymentOption {
+  padding: 0;
+  border: 0;
+  border-radius: 6.462px;
+  background: none;
+  cursor: pointer;
+}
+
+.paymentOption[data-dimmed="true"] {
+  opacity: 0.45;
+}
+
+.paymentOption[aria-checked="true"] {
+  outline: 3px solid #0f0f0f;
+  outline-offset: 2px;
+}
+
+.paymentOption:focus-visible {
+  outline: 3px solid #204478;
+  outline-offset: 2px;
+}
+
+.paymentTile {
+  display: flex;
+  width: 106.989px;
+  height: 42px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 8.077px;
+  border-radius: 6.462px;
+}
+
+.paymentLogo {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.paymentLogo img {
+  object-fit: cover;
+}
+
+/* Logos whose Figma fill is cropped rather than fitted. */
+.paymentLogo img.crop_gopay {
+  top: -48.84% !important;
+  height: 197.69% !important;
+  object-fit: fill;
+}
+
+.paymentLogo img.crop_bni {
+  height: 125.38% !important;
+  object-fit: fill;
+}
+
+/* Success */
+.paidBanner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #204478;
+  color: #fafafa;
+}
+
+.paidBanner strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.paidBanner span {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.paidBanner em {
+  margin-top: 6px;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.buttonPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.empty .primaryButton {
+  width: 200px;
+}
+
+/* ===================== Responsive (Figma tablet 68:8008/69:3816…, mobile 68:8381/69:4192…) =====================
+   Steps first, order summary below; on mobile everything stacks to one column. */
+@media (max-width: 1023px) {
+  .columns {
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  .left,
+  .summary {
+    width: 100%;
+    flex: none;
+  }
+
+  .cartItems > li + li::before {
+    width: 100%;
+    margin: 0 0 24px;
+    background-size: 100% 3px;
+  }
+}
+
+@media (max-width: 767px) {
+  .cartThumb {
+    width: 88px;
+    height: 105px;
+  }
+
+  .cartControls {
+    flex-wrap: wrap;
+  }
+
+  .prices {
+    flex-wrap: wrap;
+  }
+
+  .shippingGrid,
+  .addressGrid,
+  .buttonPair {
+    grid-template-columns: 1fr;
+  }
+
+  /* Key/value rows: label above value. */
+  .details {
+    grid-template-columns: 1fr;
+    row-gap: 2px;
+  }
+
+  .details dd {
+    margin-bottom: 10px;
+  }
+
+  .paymentRow {
+    flex-wrap: wrap;
+  }
+
+  .promo button {
+    flex: none;
+  }
+}
