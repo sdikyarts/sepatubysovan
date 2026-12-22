@@ -29,8 +29,11 @@ function lines(order: Order, find: (id: string) => Product | undefined) {
 }
 
 // Selesai: navy; Dibatalkan: grey; anything still in progress: magenta.
-const statusClass = (status: OrderStatus) =>
-  status === "Selesai" ? styles.statusDone : status === "Dibatalkan" ? styles.statusCancelled : styles.statusProcessing;
+function statusClass(status: OrderStatus) {
+  if (status === "Selesai") return styles.statusDone;
+  if (status === "Dibatalkan") return styles.statusCancelled;
+  return styles.statusProcessing;
+}
 
 export function useOrders() {
   const [orders, setOrders] = useState<Order[] | null>(null);

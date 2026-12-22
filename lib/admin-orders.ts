@@ -147,9 +147,11 @@ export async function changeOrderStatus(
       [to, courier, trackingNumber, id, order.status],
     );
     if (updated.rowCount !== 1) throw new OrderActionError("Status pesanan sudah berubah. Muat ulang halaman.", 409);
+    // Shipping events record courier and tracking number ahead of the staff note.
+    const eventNote = needsTracking(to) ? [courier, trackingNumber, note].filter(Boolean).join(" · ") : note;
     await client.query(
       "insert into order_events (order_id, status, note, actor_user_id, actor_name) values ($1, $2, $3, $4, $5)",
-      [id, to, needsTracking(to) ? `${courier} · ${trackingNumber}${note ? ` · ${note}` : ""}` : note, actor.id, actor.name],
+      [id, to, eventNote, actor.id, actor.name],
     );
     await client.query("commit");
   } catch (error) {

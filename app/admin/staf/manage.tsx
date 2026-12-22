@@ -164,6 +164,7 @@ function RoleEditor({ role, onDone }: Readonly<{ role?: Role; onDone: () => void
   const [description, setDescription] = useState(role?.description ?? "");
   const [permissions, setPermissions] = useState<Permission[]>(role?.permissions ?? []);
   const prefix = role ? `role-${role.id}` : "role-new";
+  const idleLabel = role ? "Simpan role" : "Buat role";
   const toggle = (p: Permission) => setPermissions((list) => (list.includes(p) ? list.filter((x) => x !== p) : [...list, p]));
 
   return (
@@ -206,7 +207,7 @@ function RoleEditor({ role, onDone }: Readonly<{ role?: Role; onDone: () => void
         <p className={styles.hint}>Role ini bisa mengatur staf dan role, tapi tetap tidak bisa memberi atau mencabut role Owner.</p>
       )}
       <div className={styles.buttonRow}>
-        <button type="submit" className={`${styles.button} ${styles.alignStart}`} disabled={busy}>{busy ? "Menyimpan..." : role ? "Simpan role" : "Buat role"}</button>
+        <button type="submit" className={`${styles.button} ${styles.alignStart}`} disabled={busy}>{busy ? "Menyimpan..." : idleLabel}</button>
         <button type="button" className={`${styles.buttonSecondary} ${styles.alignStart}`} disabled={busy} onClick={onDone}>Batal</button>
       </div>
       {view}

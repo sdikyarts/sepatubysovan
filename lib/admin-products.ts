@@ -10,6 +10,12 @@ import { s3 } from "@/lib/storage";
 
 export class ProductInputError extends Error {}
 
+/** Uploaded photos, or the original catalogue image when none are uploaded yet. */
+function photoList(images: string[], image: string | null) {
+  if (images.length) return images;
+  return image ? [image] : [];
+}
+
 export const PHOTO_BUCKET = "product-photos"; // public_read (neon.ts)
 const PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
@@ -63,7 +69,7 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
   );
   return rows.map((r) => ({
     id: r.id, brand: r.brand, brandSlug: r.brand_slug, gender: r.gender, name: r.name, image: r.image,
-    images: r.images.length ? r.images : r.image ? [r.image] : [], price: r.price, oldPrice: r.old_price, sizes: r.sizes,
+    images: photoList(r.images, r.image), price: r.price, oldPrice: r.old_price, sizes: r.sizes,
     soldOut: r.sold_out, details: r.details, visible: r.visible, position: r.position, updatedAt: r.updated_at.toISOString(),
   }));
 }

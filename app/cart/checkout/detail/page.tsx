@@ -47,7 +47,8 @@ export default function CheckoutDetailPage() {
     <CartShell crumbs={crumbs}>
       <section className={styles.left}>
         <PageTitle title="Checkout" subtitle="Checkout prototipe, tidak ada pembayaran asli" />
-        {!hydrated ? null : lines.length ? <ContactForm initial={checkout.contact} /> : <EmptyCart />}
+        {hydrated && lines.length > 0 && <ContactForm initial={checkout.contact} />}
+        {hydrated && !lines.length && <EmptyCart />}
       </section>
       <OrderSummary lines={lines} shipping={checkout.shipping ?? "reguler"} />
     </CartShell>

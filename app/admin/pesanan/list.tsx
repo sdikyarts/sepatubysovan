@@ -11,6 +11,13 @@ import styles from "../admin.module.css";
 
 type Data = { orders: AdminOrderRow[]; counts: Record<OrderStatus, number> };
 
+/** Message for an empty order list: names the search or status filter that matched nothing. */
+function emptyOrdersText(q: string, status: string) {
+  if (q) return `Tidak ada pesanan yang cocok dengan "${q}".`;
+  if (status) return `Tidak ada pesanan berstatus ${status}.`;
+  return "Belum ada pesanan.";
+}
+
 export function OrdersList() {
   const router = useRouter();
   const pathname = usePathname();
@@ -89,17 +96,19 @@ export function OrdersList() {
         </form>
       </div>
 
-      {error ? (
+      {error && (
         <div className={styles.state} role="alert">
           <p className={styles.error}>Pesanan gagal dimuat.</p>
           <button type="button" className={styles.button} onClick={() => void load()}>Coba lagi</button>
         </div>
-      ) : !data ? (
+      )}
+      {!error && !data && (
         <p className={styles.state} aria-busy="true">Memuat pesanan...</p>
-      ) : !data.orders.length ? (
+      )}
+      {!error && data && !data.orders.length && (
         <div className={styles.state}>
           <p>
-            {q ? `Tidak ada pesanan yang cocok dengan "${q}".` : status ? `Tidak ada pesanan berstatus ${status}.` : "Belum ada pesanan."}
+            {emptyOrdersText(q, status)}
           </p>
           {(q || status) && (
             <button type="button" className={styles.buttonSecondary} onClick={() => { setQuery(""); setParams({ q: "", status: "" }); }}>
@@ -107,7 +116,8 @@ export function OrdersList() {
             </button>
           )}
         </div>
-      ) : (
+      )}
+      {!error && data && data.orders.length > 0 && (
         <table className={styles.table}>
           <thead>
             <tr>

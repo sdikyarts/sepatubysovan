@@ -64,7 +64,8 @@ export default function CheckoutPaymentPage() {
     <CartShell crumbs={crumbs}>
       <section className={styles.left}>
         <PageTitle title="Checkout" subtitle="Checkout prototipe, tidak ada pembayaran asli" />
-        {!ready ? null : !lines.length ? <EmptyCart /> : (
+        {ready && !lines.length && <EmptyCart />}
+        {ready && lines.length > 0 && (
           <>
             <div className={styles.step}>
               <StepHeader title="1. Detail Kontak" editHref="/cart/checkout/detail" />

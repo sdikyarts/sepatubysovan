@@ -10,13 +10,9 @@ export default function Breadcrumb({ items }: Readonly<{ items: { label: string;
         return (
           <Fragment key={item.label}>
             {index > 0 && <span aria-hidden="true">/</span>}
-            {last ? (
-              <span aria-current="page" className={styles.crumbCurrent}>{item.label}</span>
-            ) : item.href ? (
-              <Link href={item.href}>{item.label}</Link>
-            ) : (
-              <span>{item.label}</span>
-            )}
+            {last && <span aria-current="page" className={styles.crumbCurrent}>{item.label}</span>}
+            {!last && item.href && <Link href={item.href}>{item.label}</Link>}
+            {!last && !item.href && <span>{item.label}</span>}
           </Fragment>
         );
       })}

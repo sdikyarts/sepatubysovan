@@ -7,6 +7,12 @@ import type { Product } from "@/lib/products";
 //   getCatalog()   cached (tag "products"): for rendering pages. Admin edits clear the tag.
 //   loadProducts() uncached: for server-side checks (sizes, sold out, hidden) that must be exact.
 
+/** Uploaded photos, or the original catalogue image when none are uploaded yet. */
+function photoList(images: string[], image: string | null) {
+  if (images.length) return images;
+  return image ? [image] : [];
+}
+
 export const PRODUCTS_TAG = "products";
 
 type Row = {
@@ -16,7 +22,7 @@ type Row = {
 
 const toProduct = (r: Row): Product => ({
   id: r.id, brand: r.brand, brandSlug: r.brand_slug, gender: r.gender, name: r.name, image: r.image,
-  images: r.images.length ? r.images : r.image ? [r.image] : [],
+  images: photoList(r.images, r.image),
   price: r.price, oldPrice: r.old_price, sizes: r.sizes, soldOut: r.sold_out, details: r.details, visible: r.visible,
 });
 

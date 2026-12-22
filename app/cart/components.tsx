@@ -59,6 +59,12 @@ export function PageTitle({ title, subtitle }: Readonly<{ title: string; subtitl
 }
 
 /** Right-hand "Ringkasan Pemesanan" column. Item list and promo field appear from the checkout steps on. */
+/** Shipping line of the summary: not chosen yet, free, or its price. */
+function shippingText(shipping: string, cost: number) {
+  if (shipping === "pending") return "Dihitung saat checkout";
+  return cost ? `IDR ${formatIdr(cost)}` : "Gratis";
+}
+
 export function OrderSummary({
   lines,
   shipping,
@@ -121,7 +127,7 @@ export function OrderSummary({
         <div>
           <dt>Pengiriman</dt>
           <dd className={shipping !== "pending" && shippingCost === 0 ? styles.upper : undefined}>
-            {shipping === "pending" ? "Dihitung saat checkout" : shippingCost ? `IDR ${formatIdr(shippingCost)}` : "Gratis"}
+            {shippingText(shipping, shippingCost)}
           </dd>
         </div>
         <div className={styles.totalRow}>
