@@ -1,5 +1,6 @@
 "use client";
 
+import { isEmail } from "@/lib/email";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -30,7 +31,7 @@ export default function LoginPage() {
               const data = new FormData(event.currentTarget);
               const email = String(data.get("email") ?? "").trim();
               const password = String(data.get("password") ?? "");
-              if (!/^\S+@\S+\.\S+$/.test(email)) return setError("Masukkan email yang valid.");
+              if (!isEmail(email)) return setError("Masukkan email yang valid.");
               if (!password) return setError("Masukkan password Anda.");
               setPending(true);
               const { error: authError } = await authClient.signIn.email({ email, password, rememberMe: data.get("remember") === "on" });

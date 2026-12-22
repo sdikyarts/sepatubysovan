@@ -1,4 +1,5 @@
 import "server-only";
+import { isEmail } from "@/lib/email";
 import { db } from "@/lib/db";
 import { ALL_PERMISSIONS, type Permission, type StaffAccess } from "@/lib/permissions";
 import { slugify } from "@/lib/admin-products";
@@ -57,7 +58,7 @@ async function ownerCount(client: { query: typeof db.query } = db) {
 /** Gives an existing (registered) account a role. Re-adding someone changes their role. */
 export async function addStaff(actor: Actor, emailInput: string, roleId: string) {
   const email = emailInput.trim().toLowerCase();
-  if (!/^\S+@\S+\.\S+$/.test(email)) throw new StaffInputError("Masukkan email yang valid.");
+  if (!isEmail(email)) throw new StaffInputError("Masukkan email yang valid.");
   const role = await roleById(roleId);
   if (!role) throw new StaffInputError("Pilih role.");
   if (role.is_owner && !actor.access.isOwner) throw new StaffInputError("Hanya Owner yang bisa memberi role Owner.");

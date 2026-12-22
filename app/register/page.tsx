@@ -1,5 +1,6 @@
 "use client";
 
+import { isEmail } from "@/lib/email";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -22,7 +23,7 @@ const fields = [
 function validate(data: FormData) {
   const get = (key: string) => String(data.get(key) ?? "").trim();
   if (!get("name")) return "Masukkan nama lengkap Anda.";
-  if (!/^\S+@\S+\.\S+$/.test(get("email"))) return "Masukkan email yang valid.";
+  if (!isEmail(get("email"))) return "Masukkan email yang valid.";
   if (!/^\+?\d{9,15}$/.test(get("phone").replace(/[\s-]/g, ""))) return "Masukkan nomor telepon yang valid.";
   const password = String(data.get("password") ?? "");
   if (password.length < 8 || !/[a-z]/i.test(password) || !/\d/.test(password)) {

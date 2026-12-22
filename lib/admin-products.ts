@@ -23,7 +23,7 @@ const GENDERS = ["Men", "Women", "Unisex"] as const;
 const SIZE_PATTERN = /^\d{2}(\.5)?$/; // EU sizes: 36, 42, 42.5
 
 export const slugify = (text: string) =>
-  text.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+  text.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-/, "").replace(/-$/, "") /* runs already collapsed to one dash */.slice(0, 60);
 
 /** Public URL of a photo in this branch's bucket. */
 export const photoUrl = (key: string) => `${process.env.AWS_ENDPOINT_URL_S3}/${PHOTO_BUCKET}/${key}`;
