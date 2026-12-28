@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { AdminProduct } from "@/lib/admin-products";
 import { productHref } from "@/lib/products";
+import { bySize } from "@/lib/sizes";
 import { presignPhotoAction, setImagesAction, setVisibleAction, updateDetailsAction, updateStockAction } from "../actions";
 import { DetailForm } from "../detail-form";
 import styles from "../../admin.module.css";
@@ -16,7 +17,6 @@ type Can = { edit: boolean; stock: boolean; photos: boolean; visibility: boolean
 const COMMON_SIZES = ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46"];
 
 /** EU sizes in numeric order (42 before 42.5 before 43). */
-const bySize = (a: string, b: string) => Number(a) - Number(b) || a.localeCompare(b);
 
 export function ProductEditor({ product, can }: Readonly<{ product: AdminProduct; can: Can }>) {
   const router = useRouter();
@@ -128,7 +128,7 @@ function StockPanel({ product, enabled, onSaved }: Readonly<{ product: AdminProd
       {enabled && (
         <form className={styles.search} onSubmit={addCustomSize}>
           <label htmlFor="custom-size" className={styles.searchLabel}>Ukuran lain</label>
-          <input id="custom-size" value={custom} inputMode="decimal" placeholder="Contoh: 42.5" className={styles.smallInput} onChange={(e) => setCustom(e.target.value)} />
+          <input id="custom-size" value={custom} placeholder="Contoh: 42.5 atau 42 2/3" className={styles.smallInput} onChange={(e) => setCustom(e.target.value)} />
           <button type="submit" className={`${styles.buttonSecondary} ${styles.alignStart}`}>Tambah</button>
         </form>
       )}

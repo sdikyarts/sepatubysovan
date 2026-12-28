@@ -7,6 +7,7 @@ import Navbar from "../components/Navbar";
 import ProductCard from "../components/ProductCard";
 import shared from "../components/shared.module.css";
 import { formatIdr, searchProducts, type Gender } from "@/lib/products";
+import { sizeNumber } from "@/lib/sizes";
 import { useCatalog } from "../components/CatalogProvider";
 import Accordion from "./Accordion";
 import Breadcrumb from "./Breadcrumb";
@@ -65,13 +66,12 @@ export default function ProductListing({ title, query = "", gender, crumbs }: Re
   const catalog = useCatalog();
   const brands = [...new Set(catalog.visible.map((p) => p.brand))].sort((a, b) => a.localeCompare(b));
 
-  // The catalogue has no kids' shoes yet, so filtering to "Kids" alone yields no results.
   const results = searchProducts(query, catalog.visible).filter((p) =>
     (!selectedGenders.length || selectedGenders.includes(p.gender))
-    && (!ages.length || ages.includes("Dewasa"))
+    && (!ages.length || ages.includes(p.gender === "Kids" ? "Kids" : "Dewasa"))
     && (!selectedBrands.length || selectedBrands.includes(p.brand))
     && p.price >= price[0] && p.price <= price[1]
-    && p.sizes.some((s) => Number(s) >= size[0] && Number(s) <= size[1]));
+    && p.sizes.some((s) => sizeNumber(s) >= size[0] && sizeNumber(s) <= size[1]));
 
   return (
     <div className={shared.page}>

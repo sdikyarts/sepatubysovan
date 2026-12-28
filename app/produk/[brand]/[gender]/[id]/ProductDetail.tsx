@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import Footer from "@/app/components/Footer";
 import Navbar from "@/app/components/Navbar";
+import { OldPrice } from "@/app/components/OldPrice";
 import ProductCard from "@/app/components/ProductCard";
 import shared from "@/app/components/shared.module.css";
 import { formatIdr, type Product } from "@/lib/products";
@@ -74,7 +75,7 @@ export default function ProductDetail({ product, related, more }: Readonly<{ pro
                 <h1 className={styles.productTitle}>{product.name}</h1>
                 <p className={styles.priceRow}>
                   <span>IDR {formatIdr(product.price)}</span>
-                  <del>IDR {formatIdr(product.oldPrice)}</del>
+                  <OldPrice product={product} />
                 </p>
               </div>
 

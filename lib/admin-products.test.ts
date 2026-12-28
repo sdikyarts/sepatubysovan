@@ -63,7 +63,7 @@ describe("product details validation", () => {
   const rejects = (input: object, message: RegExp) => expect(createProduct({ ...valid, ...input })).rejects.toThrow(message);
   it("needs a name", () => rejects({ name: " " }, /Nama produk wajib/));
   it("needs a brand", () => rejects({ brand: "x".repeat(41) }, /Brand wajib/));
-  it("needs a known gender", () => rejects({ gender: "Kids" }, /Pilih gender/));
+  it("needs a known gender", () => rejects({ gender: "Robot" }, /Pilih gender/));
   it("needs a whole price of at least 1.000", () => rejects({ price: 999 }, /minimal 1.000/));
   it("needs an old price not below the price", () => rejects({ oldPrice: 1000 }, /Harga coret/));
   it("limits detail rows to 30", () => rejects({ details: Array.from({ length: 31 }, (_, i) => [`l${i}`, "v"]) }, /Maksimal 30/));
