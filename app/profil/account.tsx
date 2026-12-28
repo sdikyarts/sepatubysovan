@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { openAfterAuth } from "@/lib/after-auth";
 import { authClient } from "@/lib/auth/client";
 import styles from "../account.module.css";
 
@@ -49,12 +49,10 @@ export function AdminLink() {
 }
 
 export function SignOutButton() {
-  const router = useRouter();
   return (
     <button type="button" className={styles.secondary} onClick={async () => {
       await authClient.signOut();
-      router.push("/login");
-      router.refresh();
+      openAfterAuth("/");
     }}>
       Keluar
     </button>

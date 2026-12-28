@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AuthCheckbox, AuthForm, AuthInputs } from "../components/AuthForm";
-import { leaveAuthPage } from "@/lib/after-auth";
+import { openAfterAuth } from "@/lib/after-auth";
 import { authClient } from "@/lib/auth/client";
 import { isEmail } from "@/lib/email";
 import { formText } from "@/lib/form";
@@ -48,7 +48,7 @@ export default function RegisterPage() {
     // Phone lives in our own customer_profiles table (Better Auth users have no phone field).
     await fetch("/api/profile", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: get("phone") }) });
     setPending(false);
-    leaveAuthPage("/profil");
+    openAfterAuth("/");
   }
 
   return (

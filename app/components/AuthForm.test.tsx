@@ -11,7 +11,7 @@ vi.mock("@/lib/auth/client", () => ({
   authClient: { signIn: { email: m.signIn }, signUp: { email: m.signUp }, useSession: () => ({ data: null }) },
 }));
 
-vi.mock("@/lib/after-auth", async (original) => ({ ...(await original<object>()), leaveAuthPage: m.leave }));
+vi.mock("@/lib/after-auth", () => ({ openAfterAuth: m.leave }));
 
 import LoginPage from "../login/page";
 import RegisterPage from "../register/page";
@@ -39,6 +39,16 @@ it("login validates, clears the error on typing, then signs in", async () => {
   expect(m.signIn).toHaveBeenCalledWith({ email: "ani@test.com", password: "rahasia1", rememberMe: true });
 });
 
+it("login sends staff to the admin area", async () => {
+  m.signIn.mockResolvedValue({ error: null });
+  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true })));
+  render(<LoginPage />);
+  type("Email", "rina@test.com");
+  type("Password", "rahasia1");
+  submit("Masuk");
+  await waitFor(() => expect(m.leave).toHaveBeenCalledWith("/admin"));
+});
+
 it("login reports a wrong password", async () => {
   m.signIn.mockResolvedValue({ error: { status: 401 } });
   render(<LoginPage />);
@@ -61,7 +71,7 @@ it("register needs the terms, then creates the account and saves the phone", asy
   expect(screen.getByRole("alert").textContent).toContain("Syarat & Ketentuan");
   fireEvent.click(screen.getByLabelText(/Saya setuju/));
   submit("Daftar");
-  await waitFor(() => expect(m.leave).toHaveBeenCalledWith("/profil"));
+  await waitFor(() => expect(m.leave).toHaveBeenCalledWith("/"));
   expect(m.signUp).toHaveBeenCalledWith({ name: "Ani", email: "ani@test.com", password: "rahasia1" });
   expect(fetch).toHaveBeenCalledWith("/api/profile", expect.objectContaining({ method: "PUT" }));
 });

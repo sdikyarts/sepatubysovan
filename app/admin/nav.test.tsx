@@ -1,10 +1,11 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const nav = vi.hoisted(() => ({ pathname: "/admin", push: vi.fn(), refresh: vi.fn(), signOut: vi.fn() }));
+const nav = vi.hoisted(() => ({ pathname: "/admin", open: vi.fn(), signOut: vi.fn() }));
+vi.mock("@/lib/after-auth", () => ({ openAfterAuth: nav.open }));
 vi.mock("next/navigation", () => ({
   usePathname: () => nav.pathname,
-  useRouter: () => ({ push: nav.push, refresh: nav.refresh, replace: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }),
 }));
 vi.mock("@/lib/auth/client", () => ({ authClient: { signOut: nav.signOut } }));
 
@@ -41,15 +42,14 @@ describe("AdminNav", () => {
 });
 
 describe("AdminSignOut", () => {
-  it("signs out and goes to the login page", async () => {
+  it("signs out and goes to the homepage", async () => {
     let resolve!: () => void;
     nav.signOut.mockReturnValue(new Promise<void>((r) => (resolve = r)));
     render(<AdminSignOut />);
     fireEvent.click(screen.getByRole("button", { name: "Keluar" }));
     expect((screen.getByRole("button", { name: "Keluar..." }) as HTMLButtonElement).disabled).toBe(true);
     resolve();
-    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/login"));
-    expect(nav.refresh).toHaveBeenCalled();
+    await waitFor(() => expect(nav.open).toHaveBeenCalledWith("/"));
   });
 });
 
