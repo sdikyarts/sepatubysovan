@@ -342,8 +342,18 @@
   font-weight: 500;
 }
 
+/* The field takes the free space; the button stays as wide as its text. */
 .search input {
-  width: 280px;
+  width: 320px;
+  min-width: 0;
+  max-width: 560px;
+  flex: 1 1 auto;
+}
+
+.search .button,
+.search .buttonSecondary {
+  flex: none;
+  padding-inline: 20px;
 }
 
 .search input::placeholder,
@@ -926,10 +936,10 @@
   font-weight: 600;
 }
 
-/* Beats `.search input` (280px) so the size row fits inside its panel. */
+/* Beats `.search input` so the size row fits inside its panel. */
 .search .smallInput {
-  width: 120px;
-  min-width: 0;
+  width: 216px;
+  flex: 0 1 auto;
 }
 
 .linkNavy {
@@ -1364,9 +1374,7 @@
   }
 
   .search input {
-    width: auto;
-    min-width: 0;
-    flex: 1;
+    max-width: none;
   }
 }
 

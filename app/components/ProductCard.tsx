@@ -13,7 +13,7 @@ export default function ProductCard({ product, actions }: Readonly<{ product: Pr
       <Link href={productHref(product)}>
         <div className={styles.productImage}>
           <div className={styles.crop}>
-            <Image src={product.image} alt="" fill sizes="148px" />
+            <Image src={product.image} alt="" fill sizes="192px" />
           </div>
         </div>
         <div className={styles.productName}>
