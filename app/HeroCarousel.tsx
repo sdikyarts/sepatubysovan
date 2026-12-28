@@ -17,7 +17,7 @@ const SLIDES = [
   { id: "unisex", title: "Koleksi Unisex", href: "/produk/unisex", color: "#6e5f5f", image: "/home/skechers-256009.png", alt: "Sepatu Skechers abu-abu dan hitam" },
 ] as const;
 
-const INTERVAL = 4000; // each slide, including its 600ms fade in
+const INTERVAL = 3000; // each slide, including its 600ms fade in
 
 export default function HeroCarousel() {
   const [index, setIndex] = useState(0);
