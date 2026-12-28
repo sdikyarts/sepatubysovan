@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { openAfterAuth } from "@/lib/after-auth";
 import { authClient } from "@/lib/auth/client";
+import { authFailure } from "@/lib/auth/request";
 import { isEmail } from "@/lib/email";
 import { formText } from "@/lib/form";
 import styles from "../account.module.css";
@@ -24,7 +25,7 @@ export default function LoginPage() {
     if (!isEmail(email)) return setError("Masukkan email yang valid.");
     if (!password) return setError("Masukkan password Anda.");
     setPending(true);
-    const { error: authError } = await authClient.signIn.email({ email, password, rememberMe: data.get("remember") === "on" });
+    const authError = await authFailure(authClient.signIn.email({ email, password, rememberMe: data.get("remember") === "on" }));
     setPending(false);
     if (authError) {
       return setError(authError.status === 401 || authError.code === "INVALID_EMAIL_OR_PASSWORD" ? "Email atau password salah." : "Gagal masuk. Coba lagi sebentar lagi.");
@@ -47,7 +48,7 @@ export default function LoginPage() {
       <AuthInputs fields={fields} />
       <div className={styles.row}>
         <AuthCheckbox name="remember">Ingat saya</AuthCheckbox>
-        <a className={styles.link} href="mailto:halo@sepatubysovan.com?subject=Lupa%20password">Lupa password?</a>
+        <Link className={styles.link} href="/lupa-password">Lupa password?</Link>
       </div>
     </AuthForm>
   );

@@ -5,8 +5,10 @@ import Link from "next/link";
 import { AuthCheckbox, AuthForm, AuthInputs } from "../components/AuthForm";
 import { openAfterAuth } from "@/lib/after-auth";
 import { authClient } from "@/lib/auth/client";
+import { authFailure } from "@/lib/auth/request";
 import { isEmail } from "@/lib/email";
 import { formText } from "@/lib/form";
+import { PASSWORD_RULE, passwordProblem } from "@/lib/password";
 import styles from "../account.module.css";
 
 const fields = [
@@ -23,10 +25,8 @@ function validate(data: FormData) {
   if (!isEmail(get("email"))) return "Masukkan email yang valid.";
   if (!/^\+?\d{9,15}$/.test(get("phone").replace(/[\s-]/g, ""))) return "Masukkan nomor telepon yang valid.";
   const password = formText(data, "password");
-  if (password.length < 8 || !/[a-z]/i.test(password) || !/\d/.test(password)) {
-    return "Password minimal 8 karakter, kombinasi huruf dan angka.";
-  }
-  if (password !== data.get("confirm")) return "Konfirmasi password tidak sama.";
+  const problem = passwordProblem(password, formText(data, "confirm"));
+  if (problem) return problem;
   if (!data.get("terms")) return "Setujui Syarat & Ketentuan untuk melanjutkan.";
   return "";
 }
@@ -40,7 +40,7 @@ export default function RegisterPage() {
     if (message) return setError(message);
     const get = (key: string) => formText(data, key).trim();
     setPending(true);
-    const { error: authError } = await authClient.signUp.email({ name: get("name"), email: get("email"), password: formText(data, "password") });
+    const authError = await authFailure(authClient.signUp.email({ name: get("name"), email: get("email"), password: formText(data, "password") }));
     if (authError) {
       setPending(false);
       return setError(authError.code === "USER_ALREADY_EXISTS" || authError.status === 422 ? "Email sudah terdaftar. Silakan masuk." : "Gagal mendaftar. Coba lagi sebentar lagi.");
@@ -62,7 +62,7 @@ export default function RegisterPage() {
       switchLink={<>Sudah punya akun? <Link href="/login">Masuk</Link></>}
     >
       <AuthInputs fields={fields} />
-      <p className={styles.hint}>Password minimal 8 karakter, kombinasi huruf dan angka</p>
+      <p className={styles.hint}>{PASSWORD_RULE}</p>
       <AuthCheckbox name="terms">Saya setuju dengan Syarat &amp; Ketentuan sepatubysovan</AuthCheckbox>
     </AuthForm>
   );

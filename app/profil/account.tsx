@@ -1,49 +1,164 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { openAfterAuth } from "@/lib/after-auth";
 import { authClient } from "@/lib/auth/client";
+import { authFailure } from "@/lib/auth/request";
+import type { Address } from "@/lib/orders";
+import type { Profile } from "@/lib/profile";
+import { useProfile } from "@/lib/use-profile";
+import { AddressFields, blankAddress, Field } from "../components/Field";
+import { AddressList } from "./ui";
 import styles from "../account.module.css";
 
-// Signed-in customer's name, email (Neon Auth) and phone (customer_profiles in Postgres).
-export function useAccount() {
-  const { data: session, isPending } = authClient.useSession();
-  const [phone, setPhone] = useState<string | null>(null);
-  const userId = session?.user.id;
-  useEffect(() => {
-    if (!userId) return;
-    fetch("/api/profile")
-      .then((r) => (r.ok ? r.json() : { phone: null }))
-      .then((d) => setPhone(d.phone))
-      .catch(() => setPhone(null)); // offline: show the profile without a phone number
-  }, [userId]);
-  return { user: session?.user, phone, isPending };
-}
+// Name and email belong to Neon Auth; phone and address are in customer_profiles.
 
 export function Greeting() {
-  const { user } = useAccount();
-  return <p>Halo{user ? `, ${user.name}` : ""}! Kelola data akun dan alamat Anda di sini.</p>;
+  const { data: session } = authClient.useSession();
+  return <p>Halo{session?.user ? `, ${session.user.name}` : ""}! Kelola data akun dan alamat Anda di sini.</p>;
 }
 
-export function ContactDetails() {
-  const { user, phone } = useAccount();
+/** Saves one part of the profile. Returns an error message, or null when saved. */
+async function putProfile(body: { phone: string } | { address: Address }): Promise<{ error: string } | { saved: Partial<Profile> }> {
+  try {
+    const response = await fetch("/api/profile", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await response.json();
+    return response.ok ? { saved: data } : { error: data.error ?? "Perubahan gagal disimpan. Coba lagi." };
+  } catch {
+    return { error: "Koneksi terputus. Coba simpan lagi." };
+  }
+}
+
+/** Heading with an Edit button; editing swaps the details for a form in the same place. */
+function EditableSection({ title, canEdit, form, children }: Readonly<{
+  title: string;
+  canEdit: boolean;
+  form: (close: () => void) => ReactNode;
+  children: ReactNode;
+}>) {
+  const [editing, setEditing] = useState(false);
   return (
-    <dl className={styles.details}>
-      <dt>Nama Customer</dt><dd>{user?.name ?? "-"}</dd>
-      <dt>Email</dt><dd>{user?.email ?? "-"}</dd>
-      <dt>Nomor Telepon/WhatsApp</dt><dd>{phone ?? "-"}</dd>
-    </dl>
+    <section className={styles.block} aria-label={title}>
+      <div className={styles.blockHeader}>
+        <h2>{title}</h2>
+        {canEdit && !editing && <button type="button" className={styles.editButton} aria-label={`Edit ${title}`} onClick={() => setEditing(true)}>Edit</button>}
+      </div>
+      {editing ? form(() => setEditing(false)) : children}
+    </section>
+  );
+}
+
+function EditForm({ onSave, onClose, children }: Readonly<{ onSave: () => Promise<string | null>; onClose: () => void; children: ReactNode }>) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return (
+    <form
+      className={styles.editForm}
+      onSubmit={async (event) => {
+        event.preventDefault();
+        setBusy(true);
+        setError("");
+        const problem = await onSave();
+        setBusy(false);
+        if (problem) setError(problem);
+        else onClose();
+      }}
+    >
+      {children}
+      {error && <p className={styles.error} role="alert">{error}</p>}
+      <div className={styles.actions}>
+        <button type="submit" className={styles.primary} disabled={busy}>{busy ? "Menyimpan..." : "Simpan"}</button>
+        <button type="button" className={styles.secondary} disabled={busy} onClick={onClose}>Batal</button>
+      </div>
+    </form>
+  );
+}
+
+function ContactForm({ name: initialName, phone: initialPhone, onSaved, onClose }: Readonly<{
+  name: string;
+  phone: string;
+  onSaved: (change: Partial<Profile>) => void;
+  onClose: () => void;
+}>) {
+  const [name, setName] = useState(initialName);
+  const [phone, setPhone] = useState(initialPhone);
+  async function save() {
+    // Phone first: the server checks it, so a bad number stops before the name changes.
+    const result = await putProfile({ phone });
+    if ("error" in result) return result.error;
+    onSaved(result.saved);
+    if (name.trim() === initialName) return null;
+    const error = await authFailure(authClient.updateUser({ name: name.trim() }));
+    return error ? "Nomor telepon tersimpan, tapi nama gagal diubah. Coba simpan lagi." : null;
+  }
+  return (
+    <EditForm onSave={save} onClose={onClose}>
+      <Field label="Nama Customer" required maxLength={80} pattern=".*\S.*" title="Nama tidak boleh kosong" autoComplete="name" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
+      <Field label="Nomor Telepon/WhatsApp" required type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+      <p className={styles.hint}>Email dipakai untuk masuk, jadi tidak bisa diubah di sini.</p>
+    </EditForm>
+  );
+}
+
+function AddressForm({ initial, onSaved, onClose }: Readonly<{ initial: Address; onSaved: (change: Partial<Profile>) => void; onClose: () => void }>) {
+  const [address, setAddress] = useState(initial);
+  return (
+    <EditForm
+      onClose={onClose}
+      onSave={async () => {
+        const result = await putProfile({ address });
+        if ("error" in result) return result.error;
+        onSaved(result.saved);
+        return null;
+      }}
+    >
+      <AddressFields value={address} onChange={setAddress} />
+      <p className={styles.hint}>Alamat ini terisi otomatis saat checkout. Pesanan yang sudah dibuat tidak berubah.</p>
+    </EditForm>
+  );
+}
+
+/** Detail Kontak and Alamat Pengiriman on the profile page. */
+export function ProfileSections() {
+  const { user, profile, status, retry, patch } = useProfile();
+  if (status === "loading") return <p aria-busy="true">Memuat data akun...</p>;
+  if (status === "failed") {
+    return (
+      <div className={styles.empty} role="alert">
+        <p>Nomor telepon dan alamat gagal dimuat.</p>
+        <button type="button" className={styles.primary} onClick={retry}>Coba lagi</button>
+      </div>
+    );
+  }
+  const phone = profile?.phone ?? "";
+  const address = profile?.address ?? null;
+  return (
+    <>
+      <EditableSection title="Detail Kontak" canEdit={Boolean(user)}
+        form={(close) => <ContactForm name={user?.name ?? ""} phone={phone} onSaved={patch} onClose={close} />}>
+        <dl className={styles.details}>
+          <dt>Nama Customer</dt><dd>{user?.name ?? "-"}</dd>
+          <dt>Email</dt><dd>{user?.email ?? "-"}</dd>
+          <dt>Nomor Telepon/WhatsApp</dt><dd>{phone || "-"}</dd>
+        </dl>
+      </EditableSection>
+      <EditableSection title="Alamat Pengiriman" canEdit={Boolean(user)}
+        form={(close) => <AddressForm initial={address ?? blankAddress} onSaved={patch} onClose={close} />}>
+        {address ? <AddressList address={address} /> : <p>Belum ada alamat. Pilih Edit untuk menambahkannya, supaya checkout lebih cepat.</p>}
+      </EditableSection>
+    </>
   );
 }
 
 /** Shown only to staff accounts: a way into the admin area. */
 export function AdminLink() {
-  const { user } = useAccount();
+  const { data: session } = authClient.useSession();
+  const userId = session?.user.id;
   const [isStaff, setIsStaff] = useState(false);
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     fetch("/api/admin/me").then((r) => setIsStaff(r.ok)).catch(() => {});
-  }, [user]);
+  }, [userId]);
   if (!isStaff) return null;
   return <a href="/admin" className={styles.primary}>Buka Area Admin</a>;
 }

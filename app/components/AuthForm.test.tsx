@@ -50,7 +50,7 @@ it("login sends staff to the admin area", async () => {
 });
 
 it("login reports a wrong password", async () => {
-  m.signIn.mockResolvedValue({ error: { status: 401 } });
+  m.signIn.mockRejectedValue(Object.assign(new Error("auth"), { error: { status: 401 } }));
   render(<LoginPage />);
   type("Email", "ani@test.com");
   type("Password", "salah");
@@ -74,4 +74,18 @@ it("register needs the terms, then creates the account and saves the phone", asy
   await waitFor(() => expect(m.leave).toHaveBeenCalledWith("/"));
   expect(m.signUp).toHaveBeenCalledWith({ name: "Ani", email: "ani@test.com", password: "rahasia1" });
   expect(fetch).toHaveBeenCalledWith("/api/profile", expect.objectContaining({ method: "PUT" }));
+});
+
+it("register says when the email is taken, and lets the customer try again", async () => {
+  m.signUp.mockRejectedValue(Object.assign(new Error("auth"), { error: { code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL", status: 422 } }));
+  render(<RegisterPage />);
+  type("Nama Lengkap", "Ani");
+  type("Email", "ani@test.com");
+  type("Nomor Telepon/WhatsApp", "08123456789");
+  type("Password", "rahasia1");
+  type("Konfirmasi Password", "rahasia1");
+  fireEvent.click(screen.getByLabelText(/Saya setuju/));
+  submit("Daftar");
+  expect((await screen.findByRole("alert")).textContent).toContain("Email sudah terdaftar");
+  expect((screen.getByRole("button", { name: "Daftar" }) as HTMLButtonElement).disabled).toBe(false);
 });
