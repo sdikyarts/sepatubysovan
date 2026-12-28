@@ -134,7 +134,7 @@ describe("Footer and PageLoading", () => {
   it("offers Profil instead of Login and Daftar once signed in, and links the shop's contacts", () => {
     const { rerender } = render(<Footer />);
     expect(screen.getByRole("link", { name: "Daftar" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "@sepatubysovan" }).getAttribute("href")).toContain("instagram.com/sepatubysovan");
+    expect(screen.getAllByRole("link", { name: "@sepatubysovan" }).map((a) => a.getAttribute("href"))).toEqual(["https://www.instagram.com/sepatubysovan/", "https://www.threads.com/@sepatubysovan"]);
     auth.useSession.mockReturnValue({ data: { user: { id: "u1" } }, isPending: false });
     rerender(<Footer />);
     expect(screen.queryByRole("link", { name: "Daftar" })).toBeNull();

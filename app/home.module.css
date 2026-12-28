@@ -1,14 +1,14 @@
 /* Hero: one layout for every slide (Koleksi Terbaru / Men / Women / Unisex); only the
-   colour (--hero-bg) and the photo change. Slide changes "smart animate": the colour and
-   every gradient built from it blend, the photos cross-fade with a small drift, the title
-   slides in, the button stays put. 600ms ease, slower than hovers because it's a scene change. */
+   colour (--hero-bg) and the photo change. The new slide fades in on top of the old one, its
+   photo drifts slightly, the title slides in, the button stays put. 600ms ease, slower than
+   hovers because it's a scene change. Only opacity and transform move, so the browser can
+   animate without repainting. */
 .hero {
   position: relative;
   height: 440px;
   overflow: hidden;
   border-radius: 0 0 18px 18px;
-  background: var(--hero-bg);
-  transition: --hero-bg 600ms ease;
+  background: #1e1e20;
 }
 
 .heroImage {
@@ -19,17 +19,36 @@
   width: 743px;
   height: 888.4px;
   overflow: hidden;
+  clip-path: inset(0 2px 0 0); /* trims a hairline of photo that can show past the fade when layers round to pixels */
 }
 
+/* The old slide stays fully visible underneath until the new one has faded in (the 600ms
+   delay), so the page never shows through between them. */
 .heroSlide {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: var(--hero-bg);
   opacity: 0;
-  transform: translateX(24px) scale(1.02);
-  transition: opacity 600ms ease, transform 600ms ease;
+  transition: opacity 0s linear 600ms;
+  will-change: opacity;
 }
 
 .heroSlide[data-active="true"] {
+  z-index: 1;
   opacity: 1;
+  transition: opacity 600ms ease;
+}
+
+.heroPhoto {
+  transform: translateX(24px) scale(1.02);
+  transition: transform 0s linear 600ms;
+  will-change: transform;
+}
+
+.heroSlide[data-active="true"] .heroPhoto {
   transform: none;
+  transition: transform 600ms ease;
 }
 
 /* Fades the photo's right edge into the hero background, matching the left-side fade. */
@@ -68,6 +87,7 @@
 
 .heroText {
   position: relative;
+  z-index: 2; /* above the slides */
   display: flex;
   height: 100%;
   flex-direction: column;
@@ -121,6 +141,7 @@
    title colour; plus a pause button (motion longer than 5s needs one). */
 .heroControls {
   position: absolute;
+  z-index: 2;
   bottom: 24px;
   left: var(--gutter);
   display: flex;
@@ -185,8 +206,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero,
-  .heroSlide {
+  .heroSlide,
+  .heroSlide[data-active="true"],
+  .heroPhoto,
+  .heroSlide[data-active="true"] .heroPhoto {
     transition: none;
   }
 

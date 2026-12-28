@@ -55,20 +55,21 @@
   gap: 0; /* the title-to-content gap lives on .panel so it closes with it */
 }
 
-/* Accordion body slides open/closed (same 200ms ease as the navbar hover).
+/* Accordion body: the space opens at once and the content fades and slides in (200ms, like the
+   hovers). Growing the height instead would lay the whole page out again on every frame.
    Content stays mounted; inert stops focus/clicks while closed. */
 .panel {
   display: grid;
   grid-template-rows: 0fr;
   margin-top: 0;
   opacity: 0;
-  transition: grid-template-rows 200ms ease, margin-top 200ms ease, opacity 200ms ease;
 }
 
 .panel[data-open="true"] {
   grid-template-rows: 1fr;
   margin-top: 18px;
   opacity: 1;
+  transition: opacity 200ms ease;
 }
 
 .filterGroup .panel[data-open="true"] {
@@ -78,6 +79,12 @@
 .panelInner {
   min-height: 0;
   overflow: hidden;
+  transform: translateY(-8px);
+}
+
+.panel[data-open="true"] .panelInner {
+  transform: none;
+  transition: transform 200ms ease;
 }
 
 .filterToggle {
@@ -633,5 +640,11 @@
   .rowHeader {
     height: auto;
     gap: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panelInner {
+    transform: none;
   }
 }

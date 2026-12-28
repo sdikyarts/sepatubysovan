@@ -712,6 +712,7 @@
 
 /* Show/hide switch (a real button with aria-pressed). */
 .switch {
+  position: relative;
   display: inline-flex;
   min-height: 32px;
   align-items: center;
@@ -728,17 +729,30 @@
 .switch::before {
   width: 36px;
   height: 20px;
-  box-sizing: border-box;
   border-radius: 10px;
   background: #948181;
-  box-shadow: inset 2px 0 0 0 #948181, inset 18px 0 0 0 #fafafa;
   content: "";
-  transition: background-color 200ms ease, box-shadow 200ms ease;
+  transition: background-color 200ms ease;
+}
+
+.switch::after {
+  position: absolute;
+  top: calc(50% - 8px);
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: #fafafa;
+  content: "";
+  transition: transform 200ms ease;
 }
 
 .switch[aria-pressed="true"]::before {
   background: #204478;
-  box-shadow: inset 18px 0 0 0 #204478, inset 34px 0 0 0 #fafafa;
+}
+
+.switch[aria-pressed="true"]::after {
+  transform: translateX(16px);
 }
 
 .switch:disabled {
