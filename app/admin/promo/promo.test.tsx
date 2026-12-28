@@ -109,3 +109,26 @@ it("groups thousands while the form keeps plain digits", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Buat kode promo" }));
   await waitFor(() => expect(m.create).toHaveBeenCalledWith(expect.objectContaining({ value: "1250000" })));
 });
+
+it("edits a nominal code with a minimum and quota, and reports a refused change", async () => {
+  m.update.mockResolvedValue({ ok: false, error: "Kode promo tidak ditemukan." });
+  render(<PromoEditor promo={{ ...promo, kind: "amount", value: 25_000, maxDiscount: null, minSubtotal: 0, endsOn: null, usageLimit: null }} today="2026-12-30" canManage />);
+  expect(screen.getByText("Terjadwal")).toBeTruthy();
+  type("Belanja minimal (IDR, opsional)", "100000");
+  type("Mulai berlaku", "2027-02-01");
+  type("Kuota pemakaian (opsional)", "50");
+  fireEvent.click(screen.getByRole("button", { name: "Simpan aturan" }));
+  expect((await screen.findByRole("alert")).textContent).toBe("Kode promo tidak ditemukan.");
+  expect(m.update).toHaveBeenCalledWith("HEMAT10", expect.objectContaining({ minSubtotal: "100000", startsOn: "2027-02-01", usageLimit: "50", endsOn: "" }));
+  expect(m.refresh).not.toHaveBeenCalled();
+});
+
+it("turns a code back on and refreshes the list", async () => {
+  m.setActive.mockResolvedValue({ ok: true });
+  render(<PromoTable promos={[{ ...promo, active: false }]} today={today} canManage />);
+  expect(screen.getByText("Nonaktif")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Izinkan HEMAT10 dipakai" }));
+  await waitFor(() => expect(m.refresh).toHaveBeenCalled());
+  expect(m.setActive).toHaveBeenCalledWith("HEMAT10", true);
+  expect(screen.queryByRole("alert")).toBeNull();
+});
