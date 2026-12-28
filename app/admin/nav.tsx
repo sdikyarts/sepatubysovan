@@ -14,7 +14,8 @@ const PAGES: { href: string; label: string; permission?: Permission; count?: "ne
   { href: "/admin", label: "Beranda" },
   { href: "/admin/pesanan", label: "Pesanan", permission: "orders.view", count: "needsAction" },
   { href: "/admin/produk", label: "Produk", permission: "products.view" },
-  { href: "/admin/customer", label: "Customer", permission: "customers.view" },
+  { href: "/admin/promo", label: "Promo", permission: "promos.view" },
+  { href: "/admin/customer",label: "Customer", permission: "customers.view" },
   { href: "/admin/staf", label: "Staf", permission: "staff.manage" },
 ];
 
@@ -78,7 +79,12 @@ export function AdminSidebar({
 }>) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname]);
+  // Navigating closes the menu, in the same render that shows the new page.
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setOpen(false);
+  }
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);

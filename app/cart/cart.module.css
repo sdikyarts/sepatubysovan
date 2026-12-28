@@ -246,6 +246,49 @@
   width: 122px;
 }
 
+.promo label {
+  width: 100%;
+  color: #204478;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.promoApplied {
+  display: flex;
+  min-height: 40px;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  color: #204478;
+  font-weight: 500;
+}
+
+.promo .promoRemove {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #204478;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.promoRemove:hover {
+  text-decoration: underline;
+}
+
+.promoRemove:active {
+  color: #0f0f0f;
+}
+
+.promoRemove:focus-visible {
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+}
+
 .promoMessage {
   width: 100%;
   color: #b8441a;
@@ -347,6 +390,11 @@
 .primaryButton:hover:not(:disabled),
 .secondaryButton:hover {
   filter: brightness(1.15);
+}
+
+.primaryButton:active:not(:disabled),
+.secondaryButton:active {
+  filter: brightness(0.85);
 }
 
 .primaryButton:disabled {
@@ -703,6 +751,15 @@ button.shippingCard {
 /* ===================== Responsive (Figma tablet 68:8008/69:3816…, mobile 68:8381/69:4192…) =====================
    Steps first, order summary below; on mobile everything stacks to one column. */
 @media (max-width: 1023px) {
+  /* Fingers need 44px. */
+  .fields input,
+  .addressGrid input,
+  .promo input,
+  .primaryButton,
+  .secondaryButton {
+    height: 44px;
+  }
+
   .columns {
     flex-direction: column;
     gap: 36px;

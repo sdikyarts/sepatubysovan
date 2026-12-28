@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { PromoRule } from "@/lib/promo";
 import type { CartItem } from "@/lib/store";
 
 export type Contact = { name: string; email: string; phone: string; taxInvoice: boolean };
@@ -17,6 +18,7 @@ export type PlacedOrder = {
   items: CartItem[];
   total: number;
   shippingCost: number;
+  promo?: { code: string; discount: number };
 };
 
 export type Checkout = {
@@ -24,6 +26,7 @@ export type Checkout = {
   shipping?: ShippingId;
   address?: Address;
   payment?: PaymentId;
+  promo?: PromoRule; // applied code; the discount is worked out from the current cart
   order?: PlacedOrder;
 };
 

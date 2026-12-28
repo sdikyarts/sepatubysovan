@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { PaymentLogo } from "@/app/cart/components";
 import type { PaymentId } from "@/app/cart/checkout-store";
 import type { AdminOrder } from "@/lib/admin-orders";
@@ -22,34 +22,42 @@ const STEP_LABEL: Partial<Record<OrderStatus, string>> = {
   Selesai: "Tandai Selesai",
 };
 
+type Loaded = { order: AdminOrder; access: StaffAccess } | "missing" | "failed";
+
+async function fetchOrder(id: string): Promise<Loaded> {
+  try {
+    const [orderResponse, meResponse] = await Promise.all([fetch(`/api/admin/orders/${encodeURIComponent(id)}`), fetch("/api/admin/me")]);
+    if (orderResponse.status === 404) return "missing";
+    if (!orderResponse.ok || !meResponse.ok) return "failed";
+    return { order: (await orderResponse.json()).order, access: (await meResponse.json()).access };
+  } catch {
+    return "failed";
+  }
+}
+
 export function OrderDetail({ id }: Readonly<{ id: string }>) {
   const router = useRouter();
   const catalog = useCatalog();
-  const [order, setOrder] = useState<AdminOrder | null>(null);
-  const [access, setAccess] = useState<StaffAccess | null>(null);
-  const [loadError, setLoadError] = useState<"missing" | "failed" | null>(null);
+  const [attempt, setAttempt] = useState(0); // raised by "Coba lagi"
+  const [result, setResult] = useState<{ request: string; loaded: Loaded } | null>(null);
 
-  const load = useCallback(async () => {
-    setLoadError(null);
-    setOrder(null);
-    try {
-      const [orderResponse, meResponse] = await Promise.all([fetch(`/api/admin/orders/${encodeURIComponent(id)}`), fetch("/api/admin/me")]);
-      if (orderResponse.status === 404) return setLoadError("missing");
-      if (!orderResponse.ok || !meResponse.ok) throw new Error("load failed");
-      setOrder((await orderResponse.json()).order);
-      setAccess((await meResponse.json()).access);
-    } catch {
-      setLoadError("failed");
-    }
-  }, [id]);
+  // A result only counts for the order it was loaded for; until that arrives the page is loading.
+  const request = `${id}#${attempt}`;
+  const loaded = result?.request === request ? result.loaded : null;
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let stale = false;
+    void fetchOrder(id).then((next) => {
+      if (!stale) setResult({ request, loaded: next });
+    });
+    return () => {
+      stale = true;
+    };
+  }, [request, id]);
 
   const back = <Link href="/admin/pesanan" className={styles.back}>Kembali ke daftar pesanan</Link>;
 
-  if (loadError === "missing") {
+  if (loaded === "missing") {
     return (
       <div className={styles.state}>
         {back}
@@ -57,22 +65,23 @@ export function OrderDetail({ id }: Readonly<{ id: string }>) {
       </div>
     );
   }
-  if (loadError === "failed") {
+  if (loaded === "failed") {
     return (
       <div className={styles.state} role="alert">
         {back}
         <p className={styles.error}>Pesanan gagal dimuat.</p>
-        <button type="button" className={styles.button} onClick={() => void load()}>Coba lagi</button>
+        <button type="button" className={styles.button} onClick={() => setAttempt((n) => n + 1)}>Coba lagi</button>
       </div>
     );
   }
-  if (!order || !access) return <p className={styles.state} aria-busy="true">Memuat pesanan...</p>;
+  if (!loaded) return <p className={styles.state} aria-busy="true">Memuat pesanan...</p>;
 
+  const { order, access } = loaded;
   const lines = order.items.map((item) => ({ ...item, product: catalog.find(item.productId) }));
-  const subtotal = order.total - order.shippingCost;
+  const subtotal = order.total - order.shippingCost + order.discount;
   // After a change, refresh server parts too (the sidebar "needs action" count).
   const onChanged = (next: AdminOrder) => {
-    setOrder(next);
+    setResult({ request, loaded: { order: next, access } });
     router.refresh();
   };
 
@@ -104,6 +113,7 @@ export function OrderDetail({ id }: Readonly<{ id: string }>) {
             </ul>
             <dl className={styles.totals}>
               <dt>Subtotal</dt><dd>IDR {formatIdr(subtotal)}</dd>
+              {order.promoCode && <><dt>Promo {order.promoCode}</dt><dd>-IDR {formatIdr(order.discount)}</dd></>}
               <dt>Pengiriman ({SHIPPING_LABEL[order.shipping]})</dt><dd>{order.shippingCost ? `IDR ${formatIdr(order.shippingCost)}` : "Gratis"}</dd>
               <dt className={styles.grand}>Total Dibayar</dt><dd className={styles.grand}>IDR {formatIdr(order.total)}</dd>
             </dl>

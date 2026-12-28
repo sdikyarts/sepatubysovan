@@ -99,7 +99,7 @@ export default function CheckoutSuccessPage() {
           <Link href="/" className={styles.secondaryButton}>Lanjut Belanja</Link>
         </div>
       </section>
-      <OrderSummary lines={lines} shipping={checkout.shipping} showPromo={false} totalLabel="Total Dibayar" />
+      <OrderSummary lines={lines} shipping={checkout.shipping} placedPromo={order.promo} showPromo={false} totalLabel="Total Dibayar" />
     </CartShell>
   );
 }

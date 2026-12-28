@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeProduct } from "@/test/fixtures";
 
 vi.mock("next/navigation", () => ({
@@ -12,6 +12,7 @@ import {
   addressRows, CartShell, contactRows, DetailList, EmptyCart, OrderSummary, PaymentLogo,
   ShippingCard, StepHeader, subtotalOf, toLines,
 } from "./components";
+import { updateCheckout } from "./checkout-store";
 
 const a = makeProduct({ id: "a", name: "Alpha", price: 100_000, oldPrice: 200_000 });
 const b = makeProduct({ id: "b", name: "Beta", price: 50_000 });
@@ -43,20 +44,58 @@ describe("CartShell", () => {
 });
 
 describe("OrderSummary", () => {
-  it("lists items, totals with pending shipping, and validates promo codes", () => {
+  const respond = (body: unknown, ok = true) => vi.stubGlobal("fetch", vi.fn(async () => ({ ok, json: async () => body })));
+  const apply = (code: string) => {
+    fireEvent.change(screen.getByRole("textbox", { name: "Kode Promo" }), { target: { value: code } });
+    fireEvent.click(screen.getByRole("button", { name: "Pakai Kode" }));
+  };
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    act(() => updateCheckout({ promo: undefined }));
+  });
+
+  it("applies a promo code to the total and removes it again", async () => {
+    respond({ promo: { code: "HEMAT10", kind: "percent", value: 10, maxDiscount: null, minSubtotal: 200_000 } });
+    const { rerender } = render(<OrderSummary lines={lines} shipping="express" />);
+    apply("hemat10");
+    expect(await screen.findByText("-IDR 25.000,00")).toBeTruthy();
+    expect(screen.getByText("IDR 250.000,00", { selector: "strong:has(+ small)" })).toBeTruthy();
+    // Removing an item drops the cart under the minimum: no discount, and the reason is shown.
+    rerender(<OrderSummary lines={lines.slice(1)} shipping="express" />);
+    expect(screen.queryByText("-IDR 25.000,00")).toBeNull();
+    expect(screen.getByText("Belanja minimal IDR 200.000,00 untuk memakai kode ini.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Hapus kode HEMAT10" }));
+    expect(screen.getByRole("textbox", { name: "Kode Promo" })).toBeTruthy();
+  });
+
+  it("shows the server's reason, or a retry message when offline", async () => {
+    respond({ error: "Kode promo ini sudah berakhir." }, false);
+    render(<OrderSummary lines={lines} shipping="reguler" />);
+    apply("LAMA");
+    expect((await screen.findByRole("alert")).textContent).toBe("Kode promo ini sudah berakhir.");
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline"); }));
+    apply("LAMA2");
+    expect((await screen.findByRole("alert")).textContent).toBe("Kode promo gagal dicek. Coba lagi.");
+  });
+
+  it("shows the discount of a placed order", () => {
+    render(<OrderSummary lines={lines} shipping="reguler" showPromo={false} placedPromo={{ code: "HEMAT10", discount: 50_000 }} />);
+    expect(screen.getByText("Promo HEMAT10")).toBeTruthy();
+    expect(screen.getByText("IDR 200.000,00", { selector: "strong:has(+ small)" })).toBeTruthy();
+  });
+
+  it("lists items, totals with pending shipping, and asks for a promo code when empty", () => {
     render(<OrderSummary lines={lines} shipping="pending" action={<button type="button">Bayar</button>} />);
     const summary = screen.getByRole("complementary", { name: "Ringkasan Pemesanan" });
     expect(within(summary).getByRole("heading", { name: "Alpha" })).toBeTruthy();
     expect(within(summary).getByText("Ukuran 41 - Jumlah 2")).toBeTruthy();
     expect(within(summary).getByText("Dihitung saat checkout")).toBeTruthy();
     expect(within(summary).getAllByText("IDR 250.000,00")).toHaveLength(2);
-    const apply = screen.getByRole("button", { name: "Apply Kode" });
+    const apply = screen.getByRole("button", { name: "Pakai Kode" });
     fireEvent.click(apply);
     expect(screen.getByText("Masukkan kode promo.")).toBeTruthy();
     fireEvent.change(screen.getByRole("textbox", { name: "Kode Promo" }), { target: { value: "HEMAT" } });
     expect(screen.queryByText("Masukkan kode promo.")).toBeNull();
-    fireEvent.click(apply);
-    expect(screen.getByText("Kode promo tidak valid.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Bayar" })).toBeTruthy();
   });
 
