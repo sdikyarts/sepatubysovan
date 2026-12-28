@@ -17,7 +17,7 @@ const SLIDES = [
   { id: "unisex", title: "Koleksi Unisex", href: "/produk/unisex", color: "#6e5f5f", image: "/home/skechers-256009.png", alt: "Sepatu Skechers abu-abu dan hitam" },
 ] as const;
 
-const INTERVAL = 6000;
+const INTERVAL = 4000; // each slide, including its 600ms fade in
 
 export default function HeroCarousel() {
   const [index, setIndex] = useState(0);
@@ -47,7 +47,6 @@ export default function HeroCarousel() {
       data-navbar-hero
       aria-roledescription="carousel"
       aria-label="Koleksi sepatubysovan"
-      style={{ "--hero-bg": slide.color } as CSSProperties}
       onPointerEnter={() => setHolding(true)}
       onPointerLeave={() => setHolding(false)}
       onFocus={() => setHolding(true)}
@@ -55,14 +54,17 @@ export default function HeroCarousel() {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHolding(false);
       }}
     >
-      <div className={styles.heroImage}>
-        {SLIDES.map((s, i) => (
-          <div key={s.id} className={`${shared.crop} ${styles.heroSlide}`} data-active={i === index} aria-hidden={i !== index}>
-            <Image src={s.image} alt={i === index ? s.alt : ""} fill sizes="828px" preload={i === 0} />
+      {/* Each slide is a finished picture (colour, photo, gradients), so changing slides only fades layers. */}
+      {SLIDES.map((s, i) => (
+        <div key={s.id} className={styles.heroSlide} data-active={i === index} aria-hidden={i !== index} style={{ "--hero-bg": s.color } as CSSProperties}>
+          <div className={styles.heroImage}>
+            <div className={`${shared.crop} ${styles.heroPhoto}`}>
+              <Image src={s.image} alt={i === index ? s.alt : ""} fill sizes="828px" preload={i === 0} />
+            </div>
           </div>
-        ))}
-      </div>
-      <div className={styles.heroGradient} />
+          <div className={styles.heroGradient} />
+        </div>
+      ))}
       <div className={styles.heroText} aria-live={autoplay ? "off" : "polite"}>
         <h1>
           <span key={slide.id} className={styles.heroTitle}>{slide.title}</span>
