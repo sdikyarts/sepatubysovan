@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { leaveAuthPage, returnPath } from "@/lib/after-auth";
+import { openAfterAuth } from "@/lib/after-auth";
 import { authClient } from "@/lib/auth/client";
 import { isEmail } from "@/lib/email";
 import { formText } from "@/lib/form";
@@ -31,8 +31,7 @@ export default function LoginPage() {
     }
     // Staff land in the admin area; customers on the homepage.
     const isStaff = (await fetch("/api/admin/me").catch(() => null))?.ok;
-    const redirectTo = new URLSearchParams(window.location.search).get("redirectTo");
-    leaveAuthPage(returnPath(redirectTo, window.location.origin) ?? (isStaff ? "/admin" : "/"));
+    openAfterAuth(isStaff ? "/admin" : "/");
   }
 
   return (

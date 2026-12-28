@@ -1,10 +1,11 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ useSession: vi.fn(), signOut: vi.fn(), push: vi.fn(), refresh: vi.fn() }));
+const m = vi.hoisted(() => ({ useSession: vi.fn(), signOut: vi.fn(), open: vi.fn() }));
+vi.mock("@/lib/after-auth", () => ({ openAfterAuth: m.open }));
 vi.mock("@/lib/auth/client", () => ({ authClient: { useSession: m.useSession, signOut: m.signOut } }));
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: m.push, refresh: m.refresh }),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
   usePathname: () => "/profil",
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -66,12 +67,11 @@ describe("account", () => {
     expect(screen.queryByRole("link")).toBeNull();
   });
 
-  it("signs out and goes to login", async () => {
+  it("signs out and goes to the homepage", async () => {
     m.signOut.mockResolvedValue(undefined);
     render(<SignOutButton />);
     fireEvent.click(screen.getByRole("button", { name: "Keluar" }));
-    await waitFor(() => expect(m.push).toHaveBeenCalledWith("/login"));
+    await waitFor(() => expect(m.open).toHaveBeenCalledWith("/"));
     expect(m.signOut).toHaveBeenCalled();
-    expect(m.refresh).toHaveBeenCalled();
   });
 });

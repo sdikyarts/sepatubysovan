@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { openAfterAuth } from "@/lib/after-auth";
 import { authClient } from "@/lib/auth/client";
 import type { Permission } from "@/lib/permissions";
 import styles from "./admin.module.css";
@@ -43,7 +44,6 @@ export function AdminNav({ permissions, needsAction = 0 }: Readonly<{ permission
 }
 
 export function AdminSignOut() {
-  const router = useRouter();
   const [pending, setPending] = useState(false);
   return (
     <button
@@ -53,8 +53,7 @@ export function AdminSignOut() {
       onClick={async () => {
         setPending(true);
         await authClient.signOut();
-        router.push("/login");
-        router.refresh();
+        openAfterAuth("/");
       }}
     >
       {pending ? "Keluar..." : "Keluar"}
