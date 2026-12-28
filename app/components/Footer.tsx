@@ -1,5 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { authClient } from "@/lib/auth/client";
+import { shop } from "@/lib/shop";
 import styles from "./shared.module.css";
 
 const columns = [
@@ -16,24 +20,23 @@ const columns = [
   {
     title: "Bantuan",
     items: [
-      { label: "Cara Belanja" },
-      { label: "Pengiriman" },
-      { label: "Pengembalian & Penukaran" },
-      { label: "FAQ" },
-    ],
-  },
-  {
-    title: "Akun",
-    items: [
-      { label: "Masuk", href: "/login" },
-      { label: "Daftar", href: "/register" },
-      { label: "Wishlist", href: "/wishlist" },
-      { label: "Riwayat Pesanan", href: "/profil/riwayat-pesanan" },
+      { label: "Cara Belanja", href: "/bantuan#cara-belanja" },
+      { label: "Pengiriman", href: "/bantuan#pengiriman" },
+      { label: "Pengembalian & Penukaran", href: "/bantuan#pengembalian" },
+      { label: "FAQ", href: "/bantuan#faq" },
+      { label: "Syarat & Ketentuan", href: "/syarat" },
     ],
   },
 ];
+const account = {
+  guest: [{ label: "Login", href: "/login" }, { label: "Daftar", href: "/register" }],
+  signedIn: [{ label: "Profil", href: "/profil" }],
+  both: [{ label: "Wishlist", href: "/wishlist" }, { label: "Riwayat Pesanan", href: "/profil/riwayat-pesanan" }],
+};
 
 export default function Footer() {
+  const { data: session } = authClient.useSession();
+  const accountColumn = { title: "Akun", items: [...(session?.user ? account.signedIn : account.guest), ...account.both] };
   return (
     <footer className={styles.footer}>
       <div className={styles.footerTop}>
@@ -43,12 +46,12 @@ export default function Footer() {
           </div>
           <p>Toko sepatu original dari berbagai brand untuk Men, Women, Unisex, dan Kids. Kirim ke seluruh Indonesia dari Semarang.</p>
         </div>
-        {columns.map((column) => (
+        {[...columns, accountColumn].map((column) => (
           <div key={column.title} className={styles.footerColumn}>
             <h2>{column.title}</h2>
             <ul>
               {column.items.map((item) => (
-                <li key={item.label}>{"href" in item && item.href ? <Link href={item.href}>{item.label}</Link> : item.label}</li>
+                <li key={item.label}><Link href={item.href}>{item.label}</Link></li>
               ))}
             </ul>
           </div>
@@ -56,14 +59,13 @@ export default function Footer() {
         <div className={`${styles.footerColumn} ${styles.contact}`}>
           <h2>Hubungi Kami</h2>
           <ul>
-            <li>WhatsApp: +62 812-0000-0000</li>
-            <li>Email: halo@sepatubysovan.com</li>
-            <li>Instagram: @sepatubysovan</li>
-            <li>Jl. Contoh No. 123, Semarang, Jawa Tengah 50000</li>
+            {shop.links.map((link) => <li key={link.name}>{link.name}: <a href={link.href} target="_blank" rel="noopener">{link.label}</a></li>)}
+            {shop.addresses.map((address) => <li key={address.city}>{address.city}: {address.street}</li>)}
           </ul>
         </div>
       </div>
       <hr />
+      <p className={styles.demoNote}>Situs demo: pesanan tidak diproses dan tidak ada pembayaran asli.</p>
       <p className={styles.copyright}>©&nbsp; 2026 sepatubysovan. All rights reserved.</p>
     </footer>
   );

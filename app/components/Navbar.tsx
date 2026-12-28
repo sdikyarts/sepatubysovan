@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { authClient } from "@/lib/auth/client";
 import { genders } from "@/lib/products";
 import { useCart, useWishlist } from "@/lib/store";
 import styles from "./shared.module.css";
@@ -11,8 +12,10 @@ import styles from "./shared.module.css";
 const navButtons = [
   { label: "Wishlist", href: "/wishlist", icon: "/home/icon-wishlist.svg", width: 19.8, height: 18 },
   { label: "Cart", href: "/cart", icon: "/home/icon-cart.svg", width: 16.2, height: 18.9 },
-  { label: "Profile", href: "/profil", icon: "/home/icon-profile.svg", width: 18, height: 18 },
 ];
+const profileIcon = { icon: "/home/icon-profile.svg", width: 18, height: 18 };
+const profileButton = { label: "Profile", href: "/profil", ...profileIcon };
+const loginButton = { label: "Login", href: "/login", ...profileIcon };
 
 /**
  * "dark" sits over a dark hero (Figma Position=OnDark); "light" is used on plain pages (Position=OnLight).
@@ -37,6 +40,10 @@ export default function Navbar({
     Wishlist: wishlist.ids.length,
     Cart: cart.items.reduce((sum, item) => sum + item.quantity, 0),
   };
+  // Profile when signed in, Login when not. Until the session is known the button holds its
+  // place invisibly, so signed-in customers never see "Login" flash past.
+  const { data: session, isPending } = authClient.useSession();
+  const accountButton = session?.user ? profileButton : loginButton;
   const headerRef = useRef<HTMLElement>(null);
   // The dark (white) navbar is only for while it sits over the hero; past it, use the grey "light" look.
   const [overHero, setOverHero] = useState(variant === "dark");
@@ -114,8 +121,8 @@ export default function Navbar({
           <Image src={light ? "/home/logo-light.svg" : "/home/logo.svg"} width={150} height={70} alt="" preload />
         </Link>
         <div className={styles.navButtons}>
-          {navButtons.map(({ label, href, icon, width, height }) => (
-            <Link key={label} href={href} data-nav={label.toLowerCase()} aria-label={counts[label] ? `${label}, ${counts[label]} item` : label} onClick={closePanels}>
+          {[...navButtons, accountButton].map(({ label, href, icon, width, height }) => (
+            <Link key={label} href={href} data-nav={label.toLowerCase()} data-checking={(isPending && href === accountButton.href) || undefined} aria-label={counts[label] ? `${label}, ${counts[label]} item` : label} onClick={closePanels}>
               {/* Icon drawn as a mask filled with currentColor, so it recolours with the label on hover. */}
               <span className={styles.navIcon} aria-hidden="true" style={{ width, height, maskImage: `url(${icon})` }} />
               <span className={styles.navLabel}>{label}</span>

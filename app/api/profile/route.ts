@@ -1,24 +1,23 @@
 import { auth } from "@/lib/auth/server";
-import { db } from "@/lib/db";
+import { getProfile, ProfileInputError, saveAddress, savePhone } from "@/lib/profile";
 
-// The signed-in customer's extra details (phone), stored in Postgres next to Neon Auth's users.
+// The signed-in customer's phone and address. Name and email belong to Neon Auth.
 export async function GET() {
   const { data: session } = await auth.getSession();
   if (!session?.user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-  const { rows } = await db.query<{ phone: string }>("select phone from customer_profiles where user_id = $1", [session.user.id]);
-  return Response.json({ phone: rows[0]?.phone ?? null });
+  return Response.json(await getProfile(session.user.id));
 }
 
+// PUT { phone } or { address } → the saved value.
 export async function PUT(request: Request) {
   const { data: session } = await auth.getSession();
   if (!session?.user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-  const { phone } = (await request.json().catch(() => ({}))) as { phone?: string };
-  const normalized = String(phone ?? "").replace(/[\s-]/g, "");
-  if (!/^\+?\d{9,15}$/.test(normalized)) return Response.json({ error: "Nomor telepon tidak valid." }, { status: 400 });
-  await db.query(
-    `insert into customer_profiles (user_id, phone) values ($1, $2)
-     on conflict (user_id) do update set phone = excluded.phone, updated_at = now()`,
-    [session.user.id, normalized],
-  );
-  return Response.json({ phone: normalized });
+  const body = (await request.json().catch(() => null)) as { phone?: unknown; address?: unknown } | null;
+  try {
+    if (body?.address !== undefined) return Response.json({ address: await saveAddress(session.user.id, body.address) });
+    return Response.json({ phone: await savePhone(session.user.id, body?.phone) });
+  } catch (error) {
+    if (error instanceof ProfileInputError) return Response.json({ error: error.message }, { status: 400 });
+    throw error;
+  }
 }

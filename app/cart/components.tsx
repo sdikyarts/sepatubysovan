@@ -7,7 +7,7 @@ import Footer from "@/app/components/Footer";
 import Navbar from "@/app/components/Navbar";
 import shared from "@/app/components/shared.module.css";
 import { formatIdr, type Product } from "@/lib/products";
-import type { CartItem } from "@/lib/store";
+import { useSavedReady, type CartItem } from "@/lib/store";
 import { minSubtotalMessage, promoDiscount } from "@/lib/promo";
 import { paymentMethods, shippingOptions, updateCheckout, useCheckout, type Address, type Contact, type PaymentId, type ShippingId } from "./checkout-store";
 import styles from "./cart.module.css";
@@ -265,6 +265,8 @@ export function PaymentLogo({ id }: Readonly<{ id: PaymentId }>) {
 }
 
 export function EmptyCart() {
+  const ready = useSavedReady();
+  if (!ready) return <p aria-busy="true">Memuat cart...</p>;
   return (
     <div className={styles.empty}>
       <p>Cart Anda masih kosong.</p>

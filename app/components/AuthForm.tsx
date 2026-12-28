@@ -4,13 +4,19 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { Breadcrumb } from "../profil/ui";
 import styles from "../account.module.css";
+import { Field } from "./Field";
 import Footer from "./Footer";
 import Navbar from "./Navbar";
 import shared from "./shared.module.css";
 
-/** Page layout and form shared by Masuk and Daftar. `title` is also the submit button's label. */
-export function AuthForm({ title, subtitle, error, pending, onChange, onSubmit, switchLink, children }: Readonly<{
+/**
+ * Page layout and form shared by login, register and the password pages.
+ * The submit button says `submitLabel`, or the title. `done` replaces the form once there's nothing left to fill in.
+ */
+export function AuthForm({ title, submitLabel = title, done, subtitle, error, pending, onChange, onSubmit, switchLink, children }: Readonly<{
   title: string;
+  submitLabel?: string;
+  done?: ReactNode;
   subtitle: string;
   error: string;
   pending: boolean;
@@ -38,11 +44,15 @@ export function AuthForm({ title, subtitle, error, pending, onChange, onSubmit, 
               <h1>{title}</h1>
               <p>{subtitle}</p>
             </div>
-            <div className={styles.fields}>
-              {children}
-              {error && <p className={styles.error} role="alert">{error}</p>}
-            </div>
-            <button type="submit" className={styles.primary} disabled={pending}>{pending ? "Memproses..." : title}</button>
+            {done ?? (
+              <>
+                <div className={styles.fields}>
+                  {children}
+                  {error && <p className={styles.error} role="alert">{error}</p>}
+                </div>
+                <button type="submit" className={styles.primary} disabled={pending}>{pending ? "Memproses..." : submitLabel}</button>
+              </>
+            )}
             <p className={styles.switch}>{switchLink}</p>
           </form>
         </div>
@@ -56,7 +66,7 @@ export function AuthInputs({ fields }: Readonly<{ fields: { name: string; label:
   return (
     <div className={styles.inputs}>
       {fields.map((field) => (
-        <input key={field.name} className={styles.input} name={field.name} type={field.type} placeholder={field.label} aria-label={field.label} autoComplete={field.autoComplete} />
+        <Field key={field.name} {...field} />
       ))}
     </div>
   );

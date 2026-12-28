@@ -7,24 +7,21 @@ import { shippingOptions, updateCheckout, useCheckout, useHydrated, type Address
 import { CartShell, DetailList, EmptyCart, OrderSummary, PageTitle, ShippingCard, StepHeader, contactRows, toLines } from "../../components";
 import styles from "../../cart.module.css";
 import { useCatalog } from "@/app/components/CatalogProvider";
+import { AddressFields, blankAddress } from "@/app/components/Field";
+import { useProfile } from "@/lib/use-profile";
 
 const crumbs = [{ label: "Home", href: "/" }, { label: "Cart", href: "/cart" }, { label: "Checkout" }];
-const blankAddress: Address = { street: "", province: "", city: "", district: "", postalCode: "", note: "" };
 
 function ShippingForm({ initialShipping, initialAddress, onShippingChange }: Readonly<{
   initialShipping?: ShippingId;
-  initialAddress?: Address;
+  initialAddress: Address;
   onShippingChange: (id: ShippingId) => void;
 }>) {
   const router = useRouter();
   const [shipping, setShipping] = useState<ShippingId | undefined>(initialShipping);
-  const [address, setAddress] = useState<Address>(initialAddress ?? blankAddress);
+  const [address, setAddress] = useState(initialAddress);
   const [error, setError] = useState("");
   const pickup = shipping === "pickup";
-  const field = (key: keyof Address) => ({
-    value: address[key],
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) => setAddress({ ...address, [key]: e.target.value }),
-  });
 
   return (
     <form className={styles.step} onSubmit={(event) => {
@@ -53,14 +50,7 @@ function ShippingForm({ initialShipping, initialAddress, onShippingChange }: Rea
       {!pickup && (
         <div className={styles.subsection}>
           <h3 className={styles.subheading}>Alamat Pengiriman</h3>
-          <div className={styles.addressGrid}>
-            <input required className={styles.span2} aria-label="Alamat Lengkap" placeholder="Alamat Lengkap" autoComplete="street-address" {...field("street")} />
-            <input required aria-label="Provinsi" placeholder="Provinsi" autoComplete="address-level1" {...field("province")} />
-            <input required aria-label="Kota/Kabupaten" placeholder="Kota/Kabupaten" autoComplete="address-level2" {...field("city")} />
-            <input required aria-label="Kecamatan" placeholder="Kecamatan" autoComplete="address-level3" {...field("district")} />
-            <input required aria-label="Kode Pos" placeholder="Kode Pos" inputMode="numeric" autoComplete="postal-code" {...field("postalCode")} />
-            <input className={styles.span2} aria-label="Catatan untuk Kurir (Opsional)" placeholder="Catatan untuk Kurir (Opsional)" {...field("note")} />
-          </div>
+          <AddressFields value={address} onChange={setAddress} />
         </div>
       )}
       <button type="submit" className={styles.primaryButton}>Lanjutkan</button>
@@ -74,9 +64,13 @@ export default function CheckoutShippingPage() {
   const cart = useCart();
   const checkout = useCheckout();
   const hydrated = useHydrated();
+  const { profile, status } = useProfile();
   const lines = toLines(cart.items, catalog.find);
   const [previewShipping, setPreviewShipping] = useState<ShippingId>();
 
+  // An address typed in this checkout wins; otherwise start from the saved one.
+  const typedAddress = checkout.address?.street ? checkout.address : undefined;
+  const waiting = !typedAddress && status === "loading";
   const missingContact = hydrated && lines.length > 0 && !checkout.contact;
 
   useEffect(() => {
@@ -94,7 +88,9 @@ export default function CheckoutShippingPage() {
               <StepHeader title="1. Detail Kontak" editHref="/cart/checkout/detail" />
               <DetailList rows={contactRows(checkout.contact!)} />
             </div>
-            <ShippingForm initialShipping={checkout.shipping} initialAddress={checkout.address} onShippingChange={setPreviewShipping} />
+            {waiting
+              ? <p aria-busy="true">Memuat alamat...</p>
+              : <ShippingForm initialShipping={checkout.shipping} initialAddress={typedAddress ?? profile?.address ?? blankAddress} onShippingChange={setPreviewShipping} />}
           </>
         )}
       </section>

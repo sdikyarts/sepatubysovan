@@ -4,7 +4,7 @@ import { makeProduct } from "@/test/fixtures";
 import type { Order } from "@/lib/orders";
 import { CatalogProvider } from "../components/CatalogProvider";
 import { Breadcrumb } from "./ui";
-import { LatestAddress, OrderDetail, OrderHistory, OrdersSummary } from "./orders";
+import { OrderDetail, OrderHistory, OrdersSummary } from "./orders";
 
 const product = makeProduct({ id: "p1", name: "Runner", brandSlug: "hoka", gender: "Women" });
 const address = { street: "Jl. Mawar 1", province: "Jawa Tengah", city: "Semarang", district: "Tembalang", postalCode: "50275", note: "" };
@@ -47,21 +47,6 @@ describe("OrdersSummary", () => {
     respond({}, false);
     wrap(<OrdersSummary />);
     expect(await screen.findByText("Belum ada pesanan.")).toBeTruthy();
-  });
-});
-
-describe("LatestAddress", () => {
-  it("shows the address of the first delivered order", async () => {
-    respond({ orders: [orders[1], orders[0]] });
-    wrap(<LatestAddress />);
-    expect(await screen.findByText("Jl. Mawar 1")).toBeTruthy();
-    expect(screen.getByText("Catatan untuk Kurir").nextElementSibling!.textContent).toBe("-");
-  });
-
-  it("explains when there is no address, also offline", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("offline"))));
-    wrap(<LatestAddress />);
-    expect(await screen.findByText(/Belum ada alamat/)).toBeTruthy();
   });
 });
 

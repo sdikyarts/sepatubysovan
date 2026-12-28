@@ -143,7 +143,7 @@ export default function ProductDetail({ product, related, more }: Readonly<{ pro
                 <ul className={styles.policies}>
                   <li>
                     <Image src="/produk/icon-truck.svg" width={28} height={18} alt="" />
-                    <p>Pengiriman reguler ke seluruh Indonesia dalam 2–4 hari kerja — gratis untuk pembelanjaan di atas Rp1.000.000. Tersedia layanan ekspres (1–2 hari) atau pengambilan langsung di toko Semarang.</p>
+                    <p>Pengiriman reguler ke seluruh Indonesia dalam 2-4 hari kerja, gratis untuk semua pesanan. Tersedia layanan Express (1-2 hari kerja) atau pengambilan langsung di toko Semarang.</p>
                   </li>
                   <li>
                     <Image src="/produk/icon-return.svg" width={28} height={20.3368} alt="" />
