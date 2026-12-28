@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Fragment, useState, type ReactNode } from "react";
 import Footer from "@/app/components/Footer";
 import Navbar from "@/app/components/Navbar";
+import { OldPrice } from "@/app/components/OldPrice";
 import shared from "@/app/components/shared.module.css";
 import { formatIdr, type Product } from "@/lib/products";
 import { useSavedReady, type CartItem } from "@/lib/store";
@@ -155,7 +156,7 @@ export function OrderSummary({
                 <h3 className={styles.itemNameSmall}>{line.product.name}</h3>
                 <p className={styles.prices}>
                   <Price value={line.product.price} size="small" />
-                  <del>IDR {formatIdr(line.product.oldPrice)}</del>
+                  <OldPrice product={line.product} />
                 </p>
                 <p className={styles.variant}>Ukuran {line.size} - Jumlah {line.quantity}</p>
               </div>

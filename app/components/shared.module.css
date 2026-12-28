@@ -347,14 +347,22 @@
 }
 
 
-/* Product card: fixed 148px-wide cards (square 148x148 image); rows scroll sideways when they overflow.
+/* Product card: fixed 148px-wide cards (square 148x148 image); a row shows as many as fit.
    Used on home, product detail rows, the listing grid and the wishlist. */
+/* One row at every width: a column is added whenever another card fits, and cards share the
+   leftover space. Cards past the first row land in zero-height rows and are hidden; ProductRow
+   makes them inert, and the section's button leads to the full list. */
 .productRow {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 148px;
-  gap: 24px;
-  overflow-x: auto;
+  grid-template-rows: auto;
+  grid-auto-rows: 0;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 0 24px;
+  overflow: hidden;
+}
+
+.productRow > * {
+  min-height: 0;
 }
 
 .product {
@@ -694,22 +702,11 @@
     flex: 1;
   }
 
-  /* Product rows wrap into a grid instead of scrolling sideways. */
-  /* Home sections show one row only; the rest is behind "Lebih Banyak Produk".
-     Cards that don't fit in the first row get a zero-height row and are hidden. */
-  .productRow > :nth-child(n) {
-    min-height: 0;
-  }
-
   .productRow {
-    grid-template-rows: auto;
-    grid-auto-rows: 0;
-    grid-auto-flow: row;
     /* Cards stay near the desktop 148px: a column is added whenever one fits, up to 6 (phones: 4). */
     --grid-gap-x: 16px;
     grid-template-columns: repeat(auto-fill, minmax(max(128px, calc((100% - 5 * var(--grid-gap-x)) / 6)), 1fr));
-    gap: 0 var(--grid-gap-x); /* no row gap: rows after the first have zero height */
-    overflow: hidden;
+    gap: 0 var(--grid-gap-x);
   }
 
   /* Footer: one centred column, links in wrapping rows (headings kept for screen readers). */

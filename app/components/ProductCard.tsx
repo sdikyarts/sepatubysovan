@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { formatIdr, productHref, type Product } from "@/lib/products";
+import { OldPrice } from "./OldPrice";
 import styles from "./shared.module.css";
 import WishToggle from "./WishToggle";
 
@@ -21,7 +22,7 @@ export default function ProductCard({ product, actions }: Readonly<{ product: Pr
         </div>
         <div className={styles.productPrices}>
           <p>IDR {formatIdr(product.price)}</p>
-          <del>IDR {formatIdr(product.oldPrice)}</del>
+          <OldPrice product={product} />
         </div>
       </Link>
       {/* Sibling of the link (not inside it) so clicking the heart doesn't open the product. */}

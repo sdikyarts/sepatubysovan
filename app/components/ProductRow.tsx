@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import styles from "./shared.module.css";
 
 /**
- * Product row. On tablet and phone the CSS shows only the first row of cards; cards that
+ * Product row. The CSS shows only as many cards as fit in one row; cards that
  * wrap below it are hidden visually, so they're made `inert` here too (no Tab stop, not
  * read by screen readers). Re-checked whenever the row's width changes.
  */

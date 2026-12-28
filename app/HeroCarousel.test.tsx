@@ -21,7 +21,7 @@ describe("HeroCarousel", () => {
   it("autoplays through the slides and wraps around", () => {
     render(<HeroCarousel />);
     expect(title()).toBe("Koleksi Terbaru");
-    for (const next of ["Koleksi Men", "Koleksi Women", "Koleksi Unisex", "Koleksi Terbaru"]) {
+    for (const next of ["Koleksi Men", "Koleksi Women", "Koleksi Unisex", "Koleksi Kids", "Koleksi Terbaru"]) {
       act(() => { vi.advanceTimersByTime(3000); });
       expect(title()).toBe(next);
     }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import Image from "next/image";
+import { OldPrice } from "../components/OldPrice";
 import shared from "../components/shared.module.css";
 import type { Address } from "@/lib/orders";
 import { formatIdr, type Product } from "@/lib/products";
@@ -18,7 +19,7 @@ export function OrderItem({ product, size, quantity }: Readonly<{ product: Produ
         <h3>{product.name}</h3>
         <p className={styles.itemPrices}>
           <span>IDR {formatIdr(product.price)}</span>
-          <del>IDR {formatIdr(product.oldPrice)}</del>
+          <OldPrice product={product} />
         </p>
         <p className={styles.itemMeta}>Ukuran {size} - Jumlah {quantity}</p>
       </div>

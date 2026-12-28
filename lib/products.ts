@@ -6,7 +6,7 @@ export type Product = {
   id: string;
   brand: string;
   brandSlug: string;
-  gender: Exclude<Gender, "Kids">;
+  gender: Gender;
   name: string;
   /** Main photo (same as images[0]). */
   image: string;
