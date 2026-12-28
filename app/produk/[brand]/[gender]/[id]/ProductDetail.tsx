@@ -3,13 +3,14 @@
 import ProductRow from "@/app/components/ProductRow";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import Footer from "@/app/components/Footer";
 import Navbar from "@/app/components/Navbar";
 import ProductCard from "@/app/components/ProductCard";
 import shared from "@/app/components/shared.module.css";
 import { formatIdr, type Product } from "@/lib/products";
 import { useCart, useWishlist } from "@/lib/store";
+import Accordion from "../../../Accordion";
 import Breadcrumb from "../../../Breadcrumb";
 import styles from "../../../produk.module.css";
 
@@ -21,22 +22,6 @@ function withItalics(text: string) {
     offset += part.length;
     return part.startsWith("_") ? <em key={start}>{part.slice(1, -1)}</em> : part;
   });
-}
-
-// Detail Barang and Pengiriman dan Pengembalian start collapsed.
-function Accordion({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className={styles.accordion}>
-      <button type="button" className={styles.filterToggle} aria-expanded={open} onClick={() => setOpen(!open)}>
-        {title}
-        <Image src="/produk/chevron.svg" width={10.574} height={18} alt="" className={styles.chevron} />
-      </button>
-      <div className={styles.panel} data-open={open} inert={!open}>
-        <div className={styles.panelInner}>{children}</div>
-      </div>
-    </div>
-  );
 }
 
 export default function ProductDetail({ product, related, more }: Readonly<{ product: Product; related: Product[]; more: Product[] }>) {

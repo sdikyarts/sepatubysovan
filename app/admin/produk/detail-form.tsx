@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { ProductDetailsInput } from "@/lib/admin-products";
 import styles from "../admin.module.css";
 
@@ -24,9 +24,8 @@ export function DetailForm({
     oldPrice: String(initial.oldPrice ?? ""),
   });
   // Each spec row gets its own id so React keeps rows straight when one is deleted.
-  const nextRowId = useRef(0);
-  const newRow = (label = "", value = "") => ({ id: nextRowId.current++, label, value });
-  const [details, setDetails] = useState(() => (initial.details ?? []).map(([label, value]) => newRow(label, value)));
+  const [details, setDetails] = useState(() => (initial.details ?? []).map(([label, value], id) => ({ id, label, value })));
+  const addRow = () => setDetails((rows) => [...rows, { id: Math.max(-1, ...rows.map((row) => row.id)) + 1, label: "", value: "" }]);
   const updateRow = (id: number, change: Partial<{ label: string; value: string }>) =>
     setDetails((rows) => rows.map((row) => (row.id === id ? { ...row, ...change } : row)));
   const [busy, setBusy] = useState(false);
@@ -91,7 +90,7 @@ export function DetailForm({
             </div>
           ))}
           <button type="button" className={`${styles.buttonSecondary} ${styles.alignStart}`}
-            onClick={() => setDetails((rows) => [...rows, newRow()])}>
+            onClick={addRow}>
             Tambah baris
           </button>
         </fieldset>
