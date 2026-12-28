@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth/server";
 export default auth.middleware({
   loginUrl: "/login",
   // API routes listed here check the session themselves and answer 401 instead of redirecting.
-  publicRoutes: ["/", "/produk", "/cart", "/wishlist", "/login", "/register", "/api/health", "/api/profile", "/api/uploads", "/api/orders", "/api/wishlist", "/api/cart", "/api/promo", "/api/admin"],
+  publicRoutes: ["/", "/produk", "/cart", "/wishlist", "/login", "/register", "/lupa-password", "/reset-password", "/bantuan", "/api/health", "/api/profile", "/api/uploads", "/api/orders", "/api/wishlist", "/api/cart", "/api/promo", "/api/admin"],
 });
 
 export const config = {

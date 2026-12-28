@@ -16,10 +16,10 @@ const columns = [
   {
     title: "Bantuan",
     items: [
-      { label: "Cara Belanja" },
-      { label: "Pengiriman" },
-      { label: "Pengembalian & Penukaran" },
-      { label: "FAQ" },
+      { label: "Cara Belanja", href: "/bantuan#cara-belanja" },
+      { label: "Pengiriman", href: "/bantuan#pengiriman" },
+      { label: "Pengembalian & Penukaran", href: "/bantuan#pengembalian" },
+      { label: "FAQ", href: "/bantuan#faq" },
     ],
   },
   {
@@ -48,7 +48,7 @@ export default function Footer() {
             <h2>{column.title}</h2>
             <ul>
               {column.items.map((item) => (
-                <li key={item.label}>{"href" in item && item.href ? <Link href={item.href}>{item.label}</Link> : item.label}</li>
+                <li key={item.label}><Link href={item.href}>{item.label}</Link></li>
               ))}
             </ul>
           </div>

@@ -127,7 +127,7 @@ describe("Footer and PageLoading", () => {
     render(<Footer />);
     expect(screen.getByRole("heading", { name: "Belanja" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Riwayat Pesanan" }).getAttribute("href")).toBe("/profil/riwayat-pesanan");
-    expect(screen.getByText("FAQ").closest("a")).toBeNull();
+    expect(screen.getByRole("link", { name: "FAQ" }).getAttribute("href")).toBe("/bantuan#faq");
     expect(screen.getByText(/2026 sepatubysovan/)).toBeTruthy();
   });
 
