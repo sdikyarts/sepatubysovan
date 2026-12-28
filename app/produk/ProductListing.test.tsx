@@ -16,6 +16,7 @@ const products = [
   makeProduct({ id: "a", name: "Alpha", brand: "Puma", gender: "Men", price: 500_000, sizes: ["40"] }),
   makeProduct({ id: "b", name: "Beta", brand: "Hoka", gender: "Women", price: 2_000_000, sizes: ["38"] }),
   makeProduct({ id: "c", name: "Gamma", brand: "Hoka", gender: "Unisex", price: 3_000_000, sizes: ["44"] }),
+  makeProduct({ id: "k", name: "Delta", brand: "Converse", gender: "Kids", price: 400_000, sizes: ["28"] }),
   makeProduct({ id: "h", name: "Hidden", brand: "Zeta", visible: false }),
 ];
 
@@ -34,8 +35,8 @@ beforeEach(() => stubMatchMedia(false));
 describe("ProductListing", () => {
   it("lists visible products and brand filters", () => {
     setup();
-    expect(heading()).toBe("Produk (3 Hasil)");
-    expect(names()).toEqual(["Alpha", "Beta", "Gamma"]);
+    expect(heading()).toBe("Produk (4 Hasil)");
+    expect(names()).toEqual(["Alpha", "Beta", "Gamma", "Delta"]);
     const filters = screen.getByRole("complementary", { name: "Filter produk" });
     expect(within(filters).queryByRole("checkbox", { name: "Zeta" })).toBeNull();
     expect(within(filters).getByRole("checkbox", { name: "Hoka" })).toBeTruthy();
@@ -70,12 +71,12 @@ describe("ProductListing", () => {
     expect(names()).toEqual([]);
   });
 
-  it("Kids alone yields nothing; Dewasa shows adult shoes", () => {
+  it("Kids shows only kids' shoes; Dewasa adds the adult ones", () => {
     setup({ gender: "Kids" });
     expect((screen.getByRole("checkbox", { name: "Kids" }) as HTMLInputElement).checked).toBe(true);
-    expect(heading()).toBe("Produk (0 Hasil)");
+    expect(names()).toEqual(["Delta"]);
     fireEvent.click(screen.getByRole("checkbox", { name: "Dewasa" }));
-    expect(names()).toHaveLength(3);
+    expect(names()).toHaveLength(4);
   });
 
   it("filter groups toggle and start collapsed on small screens", () => {

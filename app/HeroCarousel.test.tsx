@@ -21,8 +21,8 @@ describe("HeroCarousel", () => {
   it("autoplays through the slides and wraps around", () => {
     render(<HeroCarousel />);
     expect(title()).toBe("Koleksi Terbaru");
-    for (const next of ["Koleksi Men", "Koleksi Women", "Koleksi Unisex", "Koleksi Terbaru"]) {
-      act(() => { vi.advanceTimersByTime(4000); });
+    for (const next of ["Koleksi Men", "Koleksi Women", "Koleksi Unisex", "Koleksi Kids", "Koleksi Terbaru"]) {
+      act(() => { vi.advanceTimersByTime(3000); });
       expect(title()).toBe(next);
     }
     expect(screen.getByRole("link", { name: "Belanja Sekarang" }).getAttribute("href")).toBe("/produk");
@@ -42,7 +42,7 @@ describe("HeroCarousel", () => {
     act(() => { vi.advanceTimersByTime(20000); });
     expect(title()).toBe("Koleksi Terbaru");
     fireEvent.click(screen.getByRole("button", { name: "Putar" }));
-    act(() => { vi.advanceTimersByTime(4000); });
+    act(() => { vi.advanceTimersByTime(3000); });
     expect(title()).toBe("Koleksi Men");
   });
 
@@ -61,7 +61,7 @@ describe("HeroCarousel", () => {
     act(() => { vi.advanceTimersByTime(7000); });
     expect(title()).toBe("Koleksi Terbaru");
     fireEvent.blur(dot, { relatedTarget: null });
-    act(() => { vi.advanceTimersByTime(4000); });
+    act(() => { vi.advanceTimersByTime(3000); });
     expect(title()).toBe("Koleksi Men");
   });
 

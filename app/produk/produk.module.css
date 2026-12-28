@@ -261,12 +261,14 @@
   height: 512px;
   flex-direction: column;
   gap: 8px;
+  overflow-y: auto; /* more than 6 photos scroll; up to 6 shrink to fit beside the main photo */
 }
 
 .thumb {
   position: relative;
   width: 80.207px;
-  height: 95.898px;
+  min-height: 72px;
+  flex: 0 1 95.898px;
   overflow: hidden;
   padding: 0;
   border: 0;
@@ -346,7 +348,7 @@
 }
 
 .size {
-  width: 40px;
+  min-width: 40px; /* half sizes such as 42.5 need a little more */
   padding: 8px;
   border: 0;
   border-radius: 8px;
@@ -589,7 +591,7 @@
 
   .thumb {
     width: 96px;
-    height: 115px;
+    flex-basis: 115px;
   }
 
   .info {
@@ -604,17 +606,29 @@
     gap: 20px var(--grid-gap-x);
   }
 
+  /* Thumbnails run in a row under the photo, which keeps the full width. */
   .gallery {
+    flex-direction: column;
     gap: 12px;
   }
 
+  .mainImage {
+    width: 100%;
+    flex: none;
+  }
+
   .thumbs {
+    width: 100%;
+    flex-direction: row;
     gap: 8px;
+    overflow-x: auto;
   }
 
   .thumb {
-    width: 64px;
+    width: auto;
+    min-width: 56px;
     height: 77px;
+    flex: 0 1 64px;
   }
 
   /* Old price wraps under the price when there's no room. */

@@ -15,9 +15,10 @@ const SLIDES = [
   { id: "men", title: "Koleksi Men", href: "/produk/men", color: "#204478", image: "/home/hoka-cielo-x1.png", alt: "Sepatu lari HOKA biru muda" },
   { id: "women", title: "Koleksi Women", href: "/produk/women", color: "#ab2975", image: "/home/puma-playstation.png", alt: "Sepatu Puma x PlayStation putih dan biru" },
   { id: "unisex", title: "Koleksi Unisex", href: "/produk/unisex", color: "#6e5f5f", image: "/home/skechers-256009.png", alt: "Sepatu Skechers abu-abu dan hitam" },
+  { id: "kids", title: "Koleksi Kids", href: "/produk/kids", color: "#b8441a", image: "/home/converse-malden-street.png", alt: "Sepatu anak Converse cokelat bata" },
 ] as const;
 
-const INTERVAL = 4000; // each slide, including its 600ms fade in
+const INTERVAL = 3000; // each slide, including its 600ms fade in
 
 export default function HeroCarousel() {
   const [index, setIndex] = useState(0);

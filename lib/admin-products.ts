@@ -2,7 +2,8 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
 import { db } from "@/lib/db";
-import type { Product } from "@/lib/products";
+import { genders, type Product } from "@/lib/products";
+import { bySize, SIZE_PATTERN } from "@/lib/sizes";
 import { s3 } from "@/lib/storage";
 
 // Server side of the admin product editor. Every function validates its input; callers
@@ -19,8 +20,6 @@ function photoList(images: string[], image: string | null) {
 export const PHOTO_BUCKET = "product-photos"; // public_read (neon.ts)
 const PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
-const GENDERS = ["Men", "Women", "Unisex"] as const;
-const SIZE_PATTERN = /^\d{2}(\.5)?$/; // EU sizes: 36, 42, 42.5
 
 export const slugify = (text: string) =>
   text.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-/, "").replace(/-$/, "") /* runs already collapsed to one dash */.slice(0, 60);
@@ -47,7 +46,7 @@ function cleanDetails(input: ProductDetailsInput) {
   const oldPrice = Number(input.oldPrice);
   if (!name || name.length > 80) throw new ProductInputError("Nama produk wajib diisi (maks. 80 karakter).");
   if (!brand || brand.length > 40) throw new ProductInputError("Brand wajib diisi (maks. 40 karakter).");
-  if (!GENDERS.includes(gender)) throw new ProductInputError("Pilih gender: Men, Women, atau Unisex.");
+  if (!genders.includes(gender)) throw new ProductInputError("Pilih gender: Men, Women, Unisex, atau Kids.");
   if (!Number.isInteger(price) || price < 1000) throw new ProductInputError("Harga harus angka bulat, minimal 1.000.");
   if (!Number.isInteger(oldPrice) || oldPrice < price) throw new ProductInputError("Harga coret harus angka bulat dan tidak lebih kecil dari harga jual.");
   const details = (input.details ?? [])
@@ -109,10 +108,10 @@ export async function updateDetails(id: string, input: ProductDetailsInput) {
 }
 
 export async function updateStock(id: string, sizesInput: unknown, soldOutInput: unknown) {
-  const sizes = [...new Set((Array.isArray(sizesInput) ? sizesInput : []).map(String))].sort((a, b) => Number(a) - Number(b));
+  const sizes = [...new Set((Array.isArray(sizesInput) ? sizesInput : []).map(String))].sort(bySize);
   const soldOut = [...new Set((Array.isArray(soldOutInput) ? soldOutInput : []).map(String))];
   if (!sizes.length) throw new ProductInputError("Produk butuh minimal satu ukuran.");
-  if (sizes.length > 20 || sizes.some((s) => !SIZE_PATTERN.test(s))) throw new ProductInputError("Ukuran harus angka EU, contoh 42 atau 42.5.");
+  if (sizes.length > 20 || sizes.some((s) => !SIZE_PATTERN.test(s))) throw new ProductInputError("Ukuran harus angka EU, contoh 42, 42.5 atau 42 2/3.");
   if (soldOut.some((s) => !sizes.includes(s))) throw new ProductInputError("Ukuran habis harus termasuk ukuran yang dijual.");
   const { rowCount } = await db.query("update products set sizes = $2, sold_out = $3, updated_at = now() where id = $1", [id, sizes, soldOut]);
   if (!rowCount) throw new ProductInputError("Produk tidak ditemukan.");

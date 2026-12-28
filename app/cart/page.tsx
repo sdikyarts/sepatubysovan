@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { OldPrice } from "@/app/components/OldPrice";
 import shared from "@/app/components/shared.module.css";
-import { formatIdr, productHref } from "@/lib/products";
+import { productHref } from "@/lib/products";
 import { useCart } from "@/lib/store";
 import { useHydrated } from "./checkout-store";
 import { CartShell, EmptyCart, OrderSummary, PageTitle, Price, toLines } from "./components";
@@ -34,7 +35,7 @@ export default function CartPage() {
                     <h2 className={styles.itemName}><Link href={productHref(line.product)}>{line.product.name}</Link></h2>
                     <p className={styles.prices}>
                       <Price value={line.product.price} />
-                      <del>IDR {formatIdr(line.product.oldPrice)}</del>
+                      <OldPrice product={line.product} />
                     </p>
                     <p className={styles.variant}>Ukuran {line.size}</p>
                   </div>

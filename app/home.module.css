@@ -1,4 +1,4 @@
-/* Hero: one layout for every slide (Koleksi Terbaru / Men / Women / Unisex); only the
+/* Hero: one layout for every slide (Koleksi Terbaru / Men / Women / Unisex / Kids); only the
    colour (--hero-bg) and the photo change. The new slide fades in on top of the old one, its
    photo drifts slightly, the title slides in, the button stays put. 600ms ease, slower than
    hovers because it's a scene change. Only opacity and transform move, so the browser can
@@ -327,6 +327,10 @@
 
 .themeUnisex {
   --accent: #6e5f5f; /* deeper Figma grey: white text and the title need 4.5:1 */
+}
+
+.themeKids {
+  --accent: #b8441a; /* the navbar's Kids orange */
 }
 
 .sectionHeader {
