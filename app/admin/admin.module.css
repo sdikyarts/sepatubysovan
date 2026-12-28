@@ -334,7 +334,7 @@
   min-height: 40px;
   box-sizing: border-box;
   padding: 8px 12px;
-  border: 1px solid #c7bdbd;
+  border: 1px solid #948181;
   border-radius: 8px;
   background: #fafafa;
   color: #0f0f0f;
@@ -683,7 +683,7 @@
   height: 36px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #c7bdbd;
+  border: 1px solid #948181;
   border-radius: 8px;
   background: #fafafa;
   color: #0f0f0f;
@@ -730,8 +730,8 @@
   height: 20px;
   box-sizing: border-box;
   border-radius: 10px;
-  background: #c7bdbd;
-  box-shadow: inset 2px 0 0 0 #c7bdbd, inset 18px 0 0 0 #fafafa;
+  background: #948181;
+  box-shadow: inset 2px 0 0 0 #948181, inset 18px 0 0 0 #fafafa;
   content: "";
   transition: background-color 200ms ease, box-shadow 200ms ease;
 }
@@ -774,7 +774,7 @@
   min-height: 40px;
   box-sizing: border-box;
   padding: 8px 12px;
-  border: 1px solid #c7bdbd;
+  border: 1px solid #948181;
   border-radius: 8px;
   background: #fafafa;
   color: #0f0f0f;
@@ -803,7 +803,7 @@
   min-height: 40px;
   box-sizing: border-box;
   padding: 8px 12px;
-  border: 1px solid #c7bdbd;
+  border: 1px solid #948181;
   border-radius: 8px;
   background: #fafafa;
   font: inherit;
@@ -830,7 +830,7 @@
   justify-content: center;
   gap: 6px;
   padding: 6px 10px;
-  border: 1px solid #c7bdbd;
+  border: 1px solid #948181;
   border-radius: 8px;
   background: #fafafa;
   color: #0f0f0f;
@@ -922,6 +922,10 @@
   color: #204478;
 }
 
+.field select {
+  cursor: pointer;
+}
+
 /* Locked fields (role can only view): visibly read-only. */
 .field input:disabled,
 .field select:disabled,
@@ -952,7 +956,7 @@
 .select {
   min-height: 36px;
   padding: 6px 10px;
-  border: 1px solid #c7bdbd;
+  border: 1px solid #948181;
   border-radius: 8px;
   background: #fafafa;
   color: #0f0f0f;
@@ -1160,12 +1164,58 @@
   right: -6px;
 }
 
+.state .errorTitle {
+  color: #0f0f0f;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* Pressed states: one step darker than hover, so a click or tap visibly registers. */
+.button:active:not(:disabled) {
+  background: #18355b;
+}
+
+.buttonSecondary:active:not(:disabled),
+.menuToggle:active,
+.iconButton:active:not(:disabled),
+.nav a:not([aria-current="page"]):active,
+.tabs button:not([aria-pressed="true"]):active,
+.actionList a:active {
+  background: #c7bdbd;
+}
+
+.nav a[aria-current="page"]:active,
+.tabs button[aria-pressed="true"]:active {
+  background: #18355b;
+}
+
+.buttonDanger:active:not(:disabled) {
+  background: #5a5a5a;
+}
+
+.chip:active:not(:disabled) {
+  border-color: #0f0f0f;
+}
+
+.switch:active:not(:disabled),
+.linkButton:active:not(:disabled),
+.tableLink:active,
+.back:active {
+  color: #6e5f5f;
+}
+
 /* ===================== Responsive: tablet (768-1023) and mobile (<768) =====================
    The admin has no Figma frames; it follows the storefront's tablet/mobile patterns
    (24px / 16px gutters, two-column layouts stack, mobile Menu panel). */
 @media (max-width: 1023px) {
   .shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr; /* the top bar keeps its height on short pages */
+  }
+
+  /* Tables scroll sideways here, so amounts and dates can stay on one line. */
+  .table .keepTogether {
+    white-space: nowrap;
   }
 
   /* Sidebar becomes a top bar: brand, pages as a row, account actions. */
@@ -1239,10 +1289,59 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* Wide tables scroll inside their panel instead of squeezing. */
+  /* Wide tables scroll inside their panel instead of squeezing. An edge is shaded while more
+     columns are hidden past it: the plain covers scroll with the table, the shades stay put. */
   .table {
     display: block;
     overflow-x: auto;
+    background:
+      linear-gradient(to right, #fafafa 40%, transparent) left / 40px 100% local,
+      linear-gradient(to left, #fafafa 40%, transparent) right / 40px 100% local,
+      linear-gradient(to right, rgb(15 15 15 / 22%), transparent) left / 14px 100% scroll,
+      linear-gradient(to left, rgb(15 15 15 / 22%), transparent) right / 14px 100% scroll,
+      #fafafa;
+    background-repeat: no-repeat;
+  }
+
+  /* Fingers need 44px; the negative margin keeps table rows at their normal height. */
+  .button,
+  .buttonSecondary,
+  .buttonDanger,
+  .linkButton,
+  .field input,
+  .field select,
+  .search input,
+  .specRow input,
+  .select,
+  .tabs button,
+  .nav a,
+  .chip,
+  .switch,
+  .check,
+  .back,
+  .actionList a {
+    min-height: 44px;
+  }
+
+  .iconButton,
+  .menuToggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .specRow {
+    grid-template-columns: 200px 1fr 44px;
+  }
+
+  .back,
+  .tableLink {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .table .tableLink {
+    min-height: 44px;
+    margin: -12px 0;
   }
 
   .toolbar {
@@ -1257,7 +1356,71 @@
   }
 }
 
+/* Narrow tablets: all six pages and the account buttons share one row. */
+@media (min-width: 768px) and (max-width: 899px) {
+  .brand span {
+    display: none;
+  }
+
+  .nav {
+    gap: 0;
+  }
+
+  .nav a {
+    padding: 8px;
+  }
+}
+
 @media (max-width: 767px) {
+  /* Rows become label/value blocks, so no column is off screen. */
+  .stackOnPhone,
+  .stackOnPhone tbody,
+  .stackOnPhone tr {
+    display: block;
+    background: none;
+  }
+
+  .stackOnPhone thead {
+    display: none;
+  }
+
+  .stackOnPhone tr {
+    padding: 12px 0;
+    border-bottom: 1px solid #e5dede;
+  }
+
+  .stackOnPhone td {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    padding: 6px 0;
+    border: 0;
+  }
+
+  .stackOnPhone td::before {
+    align-self: start;
+    color: #6e5f5f;
+    font-size: 13px;
+    font-weight: 600;
+    content: attr(data-label);
+  }
+
+  .stackOnPhone .keepTogether {
+    white-space: normal;
+  }
+
+  .stackOnPhone .tableLink {
+    margin: -6px 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .stackOnPhone td:has(.tableLink)::before,
+  .stackOnPhone td:has(.switch)::before {
+    align-self: center;
+  }
+
   /* Top bar: brand + Menu; the pages and account open in a panel under it. */
   .sidebar {
     flex-direction: column;
@@ -1313,7 +1476,7 @@
   }
 
   .specRow {
-    grid-template-columns: 1fr 36px;
+    grid-template-columns: 1fr 44px;
   }
 
   .specRow input:first-child {

@@ -11,6 +11,8 @@ export const PERMISSIONS = {
   "products.stock": "Atur ukuran dan stok",
   "products.photos": "Atur foto produk",
   "products.visibility": "Tampilkan atau sembunyikan produk",
+  "promos.view": "Lihat kode promo",
+  "promos.manage": "Buat dan ubah kode promo",
   "customers.view": "Lihat data customer",
   "staff.manage": "Atur staf dan role",
   "overview.view": "Lihat angka penjualan",
@@ -21,7 +23,8 @@ export type Permission = keyof typeof PERMISSIONS;
 export const PERMISSION_GROUPS: { title: string; permissions: Permission[] }[] = [
   { title: "Pesanan", permissions: ["orders.view", "orders.update_status", "orders.cancel", "orders.edit_tracking"] },
   { title: "Produk", permissions: ["products.view", "products.edit", "products.stock", "products.photos", "products.visibility"] },
-  { title: "Customer", permissions: ["customers.view"] },
+  { title: "Promo", permissions: ["promos.view", "promos.manage"] },
+  { title: "Customer",permissions: ["customers.view"] },
   { title: "Staf", permissions: ["staff.manage"] },
   { title: "Ringkasan", permissions: ["overview.view"] },
 ];

@@ -97,7 +97,7 @@ export async function getAdminOrder(id: string): Promise<AdminOrder | null> {
   if (!r) return null;
   return {
     id: r.id, status: r.status, shipping: r.shipping, payment: r.payment, contact: r.contact, address: r.address,
-    shippingCost: r.shipping_cost, total: r.total, courier: r.courier, trackingNumber: r.tracking_number,
+    shippingCost: r.shipping_cost, promoCode: r.promo_code, discount: r.discount, total: r.total, courier: r.courier, trackingNumber: r.tracking_number,
     createdAt: r.created_at.toISOString(), updatedAt: r.updated_at.toISOString(), items: r.items,
     account: { id: r.account_id ?? r.user_id, name: r.account_name ?? r.contact.name, email: r.account_email ?? r.contact.email },
     events: r.events,

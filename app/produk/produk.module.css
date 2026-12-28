@@ -533,6 +533,12 @@
 
 /* ===================== Responsive (Figma tablet 68:6116/68:7071, mobile 68:6593/68:7539) ===================== */
 @media (max-width: 1023px) {
+  /* Long product names wrap instead of widening the page. */
+  .breadcrumb {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
   /* Listing: filters become a full-width section above the results. */
   .listing {
     flex-direction: column;

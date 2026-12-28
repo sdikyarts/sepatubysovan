@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { AdminOrderRow } from "@/lib/admin-orders";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/order-flow";
 import { formatIdr } from "@/lib/products";
@@ -18,6 +18,19 @@ function emptyOrdersText(q: string, status: string) {
   return "Belum ada pesanan.";
 }
 
+/** Orders matching the filter, or null when they can't be loaded. */
+async function fetchOrders(status: string, q: string): Promise<Data | null> {
+  const params = new URLSearchParams();
+  if (status) params.set("status", status);
+  if (q) params.set("q", q);
+  try {
+    const response = await fetch(`/api/admin/orders?${params}`);
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
+}
+
 export function OrdersList() {
   const router = useRouter();
   const pathname = usePathname();
@@ -25,28 +38,25 @@ export function OrdersList() {
   const status = searchParams.get("status") ?? "";
   const q = searchParams.get("q") ?? "";
 
-  const [data, setData] = useState<Data | null>(null);
-  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0); // raised by "Coba lagi"
+  const [result, setResult] = useState<{ request: string; data: Data | null } | null>(null);
   const [query, setQuery] = useState(q);
 
-  const load = useCallback(async () => {
-    setError(false);
-    setData(null);
-    try {
-      const params = new URLSearchParams();
-      if (status) params.set("status", status);
-      if (q) params.set("q", q);
-      const response = await fetch(`/api/admin/orders?${params}`);
-      if (!response.ok) throw new Error(String(response.status));
-      setData(await response.json());
-    } catch {
-      setError(true);
-    }
-  }, [status, q]);
+  // A result only counts for the filter it was loaded for; until that arrives the list is loading.
+  const request = JSON.stringify([status, q, attempt]);
+  const current = result?.request === request ? result : null;
+  const data = current?.data ?? null;
+  const error = current !== null && !current.data;
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let stale = false;
+    void fetchOrders(status, q).then((loaded) => {
+      if (!stale) setResult({ request, data: loaded });
+    });
+    return () => {
+      stale = true;
+    };
+  }, [request, status, q]);
 
   // Filter and search live in the URL so "back" from an order keeps the view.
   const setParams = (next: { status?: string; q?: string }) => {
@@ -101,7 +111,7 @@ export function OrdersList() {
         error={error}
         q={q}
         status={status}
-        onRetry={() => void load()}
+        onRetry={() => setAttempt((n) => n + 1)}
         onShowAll={() => { setQuery(""); setParams({ q: "", status: "" }); }}
       />
     </>

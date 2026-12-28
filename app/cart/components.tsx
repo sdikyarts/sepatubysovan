@@ -8,7 +8,8 @@ import Navbar from "@/app/components/Navbar";
 import shared from "@/app/components/shared.module.css";
 import { formatIdr, type Product } from "@/lib/products";
 import type { CartItem } from "@/lib/store";
-import { paymentMethods, shippingOptions, type Address, type Contact, type PaymentId, type ShippingId } from "./checkout-store";
+import { minSubtotalMessage, promoDiscount } from "@/lib/promo";
+import { paymentMethods, shippingOptions, updateCheckout, useCheckout, type Address, type Contact, type PaymentId, type ShippingId } from "./checkout-store";
 import styles from "./cart.module.css";
 
 export type Line = CartItem & { product: Product };
@@ -58,16 +59,66 @@ export function PageTitle({ title, subtitle }: Readonly<{ title: string; subtitl
   );
 }
 
-/** Right-hand "Ringkasan Pemesanan" column. Item list and promo field appear from the checkout steps on. */
+/** Promo code field, or the applied code with a way to remove it. The code is kept across checkout steps. */
+function PromoField({ subtotal }: Readonly<{ subtotal: number }>) {
+  const { promo } = useCheckout();
+  const [code, setCode] = useState("");
+  const [error, setError] = useState("");
+  const [checking, setChecking] = useState(false);
+
+  if (promo) {
+    return (
+      <div className={styles.promo}>
+        <p className={styles.promoApplied} role="status">Kode <strong>{promo.code}</strong> dipakai</p>
+        <button type="button" className={styles.promoRemove} aria-label={`Hapus kode ${promo.code}`} onClick={() => updateCheckout({ promo: undefined })}>Hapus</button>
+        {subtotal < promo.minSubtotal && <p className={styles.promoMessage}>{minSubtotalMessage(promo.minSubtotal)}</p>}
+      </div>
+    );
+  }
+
+  return (
+    <form className={styles.promo} onSubmit={async (event) => {
+      event.preventDefault();
+      if (!code.trim()) return setError("Masukkan kode promo.");
+      setChecking(true);
+      setError("");
+      const response = await fetch("/api/promo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, subtotal }),
+      }).catch(() => null);
+      const body = await response?.json().catch(() => null);
+      setChecking(false);
+      if (response?.ok && body?.promo) {
+        setCode("");
+        updateCheckout({ promo: body.promo });
+      } else {
+        setError(body?.error ?? "Kode promo gagal dicek. Coba lagi.");
+      }
+    }}>
+      <label htmlFor="promo-code">Kode Promo</label>
+      <input id="promo-code" autoComplete="off" autoCapitalize="characters" value={code}
+        onChange={(event) => { setCode(event.target.value); setError(""); }} />
+      <button type="submit" className={styles.primaryButton} disabled={checking}>{checking ? "Mengecek..." : "Pakai Kode"}</button>
+      {error && <p className={styles.promoMessage} role="alert">{error}</p>}
+    </form>
+  );
+}
+
 /** Shipping line of the summary: not chosen yet, free, or its price. */
 function shippingText(shipping: string, cost: number) {
   if (shipping === "pending") return "Dihitung saat checkout";
   return cost ? `IDR ${formatIdr(cost)}` : "Gratis";
 }
 
+/**
+ * Right-hand "Ringkasan Pemesanan" column. Item list and promo field appear from the checkout
+ * steps on. `placedPromo` is the discount of an order that has already been placed.
+ */
 export function OrderSummary({
   lines,
   shipping,
+  placedPromo,
   showItems = true,
   showPromo = true,
   totalLabel = "Total",
@@ -75,14 +126,17 @@ export function OrderSummary({
 }: Readonly<{
   lines: Line[];
   shipping: ShippingId | "pending";
+  placedPromo?: { code: string; discount: number };
   showItems?: boolean;
   showPromo?: boolean;
   totalLabel?: string;
   action?: ReactNode;
 }>) {
-  const [promo, setPromo] = useState("");
-  const [promoMessage, setPromoMessage] = useState("");
+  const checkout = useCheckout();
   const subtotal = subtotalOf(lines);
+  const applied = showPromo && checkout.promo ? { code: checkout.promo.code, discount: promoDiscount(checkout.promo, subtotal) } : undefined;
+  const promo = placedPromo ?? applied;
+  const discount = promo?.discount ?? 0;
   const shippingCost = shipping === "pending" ? 0 : shippingOptions[shipping].cost;
 
   return (
@@ -109,21 +163,18 @@ export function OrderSummary({
           ))}
         </ul>
       )}
-      {showPromo && (
-        <form className={styles.promo} onSubmit={(event) => {
-          event.preventDefault();
-          setPromoMessage(promo.trim() ? "Kode promo tidak valid." : "Masukkan kode promo.");
-        }}>
-          <input aria-label="Kode Promo" placeholder="Kode Promo" value={promo} onChange={(event) => { setPromo(event.target.value); setPromoMessage(""); }} />
-          <button type="submit" className={styles.primaryButton}>Apply Kode</button>
-          {promoMessage && <output className={styles.promoMessage}>{promoMessage}</output>}
-        </form>
-      )}
+      {showPromo && <PromoField subtotal={subtotal} />}
       <dl className={styles.totals}>
         <div>
           <dt>Subtotal</dt>
           <dd><strong>IDR {formatIdr(subtotal)}</strong></dd>
         </div>
+        {promo && discount > 0 && (
+          <div>
+            <dt>Promo {promo.code}</dt>
+            <dd>-IDR {formatIdr(discount)}</dd>
+          </div>
+        )}
         <div>
           <dt>Pengiriman</dt>
           <dd className={shipping !== "pending" && shippingCost === 0 ? styles.upper : undefined}>
@@ -133,7 +184,7 @@ export function OrderSummary({
         <div className={styles.totalRow}>
           <dt>{totalLabel}</dt>
           <dd>
-            <strong>IDR {formatIdr(subtotal + shippingCost)}</strong>
+            <strong>IDR {formatIdr(subtotal - discount + shippingCost)}</strong>
             <small>Harga sudah termasuk pajak</small>
           </dd>
         </div>

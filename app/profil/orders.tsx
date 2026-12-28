@@ -168,7 +168,7 @@ export function OrderDetail({ orderId }: Readonly<{ orderId: string }>) {
   }
 
   const orderLines = lines(order, catalog.find);
-  const subtotal = order.total - order.shippingCost;
+  const subtotal = order.total - order.shippingCost + order.discount;
   const [shipName, shipEta] = shippingLabel[order.shipping];
   return (
     <div className={styles.columns}>
@@ -242,6 +242,7 @@ export function OrderDetail({ orderId }: Readonly<{ orderId: string }>) {
         <div className={styles.totals}>
           <dl className={styles.totalsRows}>
             <div className={styles.totalsRow}><dt>Subtotal</dt><dd>IDR {formatIdr(subtotal)}</dd></div>
+            {order.promoCode && <div className={styles.totalsRow}><dt>Promo {order.promoCode}</dt><dd>-IDR {formatIdr(order.discount)}</dd></div>}
             <div className={styles.totalsRow}><dt>Pengiriman</dt><dd className={styles.light}>{order.shippingCost ? `IDR ${formatIdr(order.shippingCost)}` : "GRATIS"}</dd></div>
           </dl>
           <dl className={`${styles.totalsRow} ${styles.grandTotal}`}>
