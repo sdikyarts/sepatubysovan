@@ -18,7 +18,7 @@ export function useProfile() {
   useEffect(() => {
     if (!userId) return;
     let stale = false;
-    fetch("/api/profile")
+    void fetch("/api/profile")
       .then((r) => (r.ok ? (r.json() as Promise<Profile>) : null))
       .catch(() => null)
       .then((profile) => {
