@@ -29,21 +29,15 @@ async function putProfile(body: { phone: string } | { address: Address }): Promi
   }
 }
 
-/** Heading with an Edit button; editing swaps the details for a form in the same place. */
-function EditableSection({ title, canEdit, form, children }: Readonly<{
-  title: string;
-  canEdit: boolean;
-  form: (close: () => void) => ReactNode;
-  children: ReactNode;
-}>) {
-  const [editing, setEditing] = useState(false);
+/** Heading with an Edit button. `onEdit` is left out while editing, or when there's nothing to edit. */
+function EditableSection({ title, onEdit, children }: Readonly<{ title: string; onEdit?: () => void; children: ReactNode }>) {
   return (
     <section className={styles.block} aria-label={title}>
       <div className={styles.blockHeader}>
         <h2>{title}</h2>
-        {canEdit && !editing && <button type="button" className={styles.editButton} aria-label={`Edit ${title}`} onClick={() => setEditing(true)}>Edit</button>}
+        {onEdit && <button type="button" className={styles.editButton} aria-label={`Edit ${title}`} onClick={onEdit}>Edit</button>}
       </div>
-      {editing ? form(() => setEditing(false)) : children}
+      {children}
     </section>
   );
 }
@@ -121,6 +115,8 @@ function AddressForm({ initial, onSaved, onClose }: Readonly<{ initial: Address;
 /** Detail Kontak and Alamat Pengiriman on the profile page. */
 export function ProfileSections() {
   const { user, profile, status, retry, patch } = useProfile();
+  const [editingContact, setEditingContact] = useState(false);
+  const [editingAddress, setEditingAddress] = useState(false);
   if (status === "loading") return <p aria-busy="true">Memuat data akun...</p>;
   if (status === "failed") {
     return (
@@ -134,17 +130,21 @@ export function ProfileSections() {
   const address = profile?.address ?? null;
   return (
     <>
-      <EditableSection title="Detail Kontak" canEdit={Boolean(user)}
-        form={(close) => <ContactForm name={user?.name ?? ""} phone={phone} onSaved={patch} onClose={close} />}>
-        <dl className={styles.details}>
-          <dt>Nama Customer</dt><dd>{user?.name ?? "-"}</dd>
-          <dt>Email</dt><dd>{user?.email ?? "-"}</dd>
-          <dt>Nomor Telepon/WhatsApp</dt><dd>{phone || "-"}</dd>
-        </dl>
+      <EditableSection title="Detail Kontak" onEdit={user && !editingContact ? () => setEditingContact(true) : undefined}>
+        {editingContact ? (
+          <ContactForm name={user?.name ?? ""} phone={phone} onSaved={patch} onClose={() => setEditingContact(false)} />
+        ) : (
+          <dl className={styles.details}>
+            <dt>Nama Customer</dt><dd>{user?.name ?? "-"}</dd>
+            <dt>Email</dt><dd>{user?.email ?? "-"}</dd>
+            <dt>Nomor Telepon/WhatsApp</dt><dd>{phone || "-"}</dd>
+          </dl>
+        )}
       </EditableSection>
-      <EditableSection title="Alamat Pengiriman" canEdit={Boolean(user)}
-        form={(close) => <AddressForm initial={address ?? blankAddress} onSaved={patch} onClose={close} />}>
-        {address ? <AddressList address={address} /> : <p>Belum ada alamat. Pilih Edit untuk menambahkannya, supaya checkout lebih cepat.</p>}
+      <EditableSection title="Alamat Pengiriman" onEdit={user && !editingAddress ? () => setEditingAddress(true) : undefined}>
+        {editingAddress && <AddressForm initial={address ?? blankAddress} onSaved={patch} onClose={() => setEditingAddress(false)} />}
+        {!editingAddress && address && <AddressList address={address} />}
+        {!editingAddress && !address && <p>Belum ada alamat. Pilih Edit untuk menambahkannya, supaya checkout lebih cepat.</p>}
       </EditableSection>
     </>
   );
