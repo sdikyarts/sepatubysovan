@@ -219,6 +219,27 @@
   box-shadow: 0 20px 48px #0f0f0f24, 0 6px 16px #0f0f0f24;
 }
 
+/* Login stands in for Profile while signed out: filled with Profile's hover navy, and one step
+   lighter on hover. The .navbar prefix outranks the white buttons of the grey bar. */
+.navbar .navButtons a[data-nav="login"] {
+  background: #204478;
+  color: #fafafa;
+}
+
+.navbar .navButtons a[data-nav="login"]:hover {
+  background: #2b5594;
+  color: #fafafa;
+}
+
+.navbar .navButtons a[data-nav="login"]:active {
+  background: #18355b;
+}
+
+/* Session not known yet: keeps the space, can't be seen, clicked or focused. */
+.navButtons a[data-checking] {
+  visibility: hidden;
+}
+
 /* Hover growth must stay inside the bar's 12px padding: the search box and the last
    top-row button sit on the bar's edges, so they grow inward (origin on their outer edge). */
 .search:hover,

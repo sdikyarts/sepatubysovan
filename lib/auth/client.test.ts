@@ -1,4 +1,5 @@
 import { expect, it, vi } from "vitest";
+vi.unmock("@/lib/auth/client"); // test/setup.ts replaces it everywhere else
 
 vi.mock("@neon/auth/next", () => ({ createAuthClient: (...args: unknown[]) => ({ args }) }));
 

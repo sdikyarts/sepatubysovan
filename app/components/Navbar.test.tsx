@@ -10,13 +10,19 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+const auth = vi.hoisted(() => ({ useSession: vi.fn() }));
+vi.mock("@/lib/auth/client", () => ({ authClient: auth }));
+
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import PageLoading from "./PageLoading";
 import ProductRow from "./ProductRow";
 import { CatalogProvider, useCatalog } from "./CatalogProvider";
 
-beforeEach(() => push.mockReset());
+beforeEach(() => {
+  push.mockReset();
+  auth.useSession.mockReturnValue({ data: null, isPending: false });
+});
 
 describe("Navbar", () => {
   it("toggles the mobile menu and search, and Escape closes them", () => {
@@ -43,6 +49,23 @@ describe("Navbar", () => {
     expect(within(nav).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/produk/men", "/produk/women", "/produk/unisex", "/produk/kids"]);
     expect(screen.getByRole("link", { name: "Cart" }).getAttribute("href")).toBe("/cart");
     expect(screen.getByRole("link", { name: "sepatubysovan beranda" }).getAttribute("href")).toBe("/");
+  });
+
+  it("offers Login while signed out and Profile once signed in", () => {
+    const { rerender } = render(<Navbar />);
+    expect(screen.getByRole("link", { name: "Login" }).getAttribute("href")).toBe("/login");
+    expect(screen.queryByRole("link", { name: "Profile" })).toBeNull();
+    auth.useSession.mockReturnValue({ data: { user: { id: "u1" } }, isPending: false });
+    rerender(<Navbar />);
+    expect(screen.getByRole("link", { name: "Profile" }).getAttribute("href")).toBe("/profil");
+    expect(screen.queryByRole("link", { name: "Login" })).toBeNull();
+  });
+
+  it("hides the account button until the session is known", () => {
+    auth.useSession.mockReturnValue({ data: null, isPending: true });
+    render(<Navbar />);
+    expect(screen.getByRole("link", { name: "Login" }).hasAttribute("data-checking")).toBe(true);
+    expect(screen.getByRole("link", { name: "Cart" }).hasAttribute("data-checking")).toBe(false);
   });
 
   it("navigates to the search results on submit", () => {
