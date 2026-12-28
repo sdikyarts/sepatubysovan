@@ -29,6 +29,22 @@
   z-index: 0;
   inset: 0;
   background: var(--hero-bg);
+  /* One soft curve for every photo edge. It starts and ends with no slope, so no edge shows,
+     not even where a white photo meets a dark colour. */
+  --hero-fade:
+    var(--hero-bg) 2%,
+    color-mix(in srgb, var(--hero-bg) 99.9%, transparent) 10.2%,
+    color-mix(in srgb, var(--hero-bg) 98.7%, transparent) 18.3%,
+    color-mix(in srgb, var(--hero-bg) 94.8%, transparent) 26.5%,
+    color-mix(in srgb, var(--hero-bg) 86.9%, transparent) 34.7%,
+    color-mix(in srgb, var(--hero-bg) 74.8%, transparent) 42.8%,
+    color-mix(in srgb, var(--hero-bg) 59.4%, transparent) 51%,
+    color-mix(in srgb, var(--hero-bg) 42.5%, transparent) 59.2%,
+    color-mix(in srgb, var(--hero-bg) 26.4%, transparent) 67.3%,
+    color-mix(in srgb, var(--hero-bg) 13.2%, transparent) 75.5%,
+    color-mix(in srgb, var(--hero-bg) 4.6%, transparent) 83.7%,
+    color-mix(in srgb, var(--hero-bg) 0.7%, transparent) 91.8%,
+    transparent 100%;
   opacity: 0;
   transition: opacity 0s linear 600ms;
   will-change: opacity;
@@ -58,31 +74,18 @@
   top: 0;
   right: -1px; /* overlap the frame edge by a pixel so no seam shows */
   bottom: 0;
-  width: 265px;
-  background: linear-gradient(to left, var(--hero-bg) 15%, color-mix(in srgb, var(--hero-bg) 60%, transparent) 50%, transparent);
+  width: 330px;
+  background: linear-gradient(to left, var(--hero-fade));
   content: "";
 }
 
 .heroGradient {
   position: absolute;
   top: 0;
-  right: calc(var(--gutter) - 32px + 371.9px); /* tracks .heroImage so the fade stays on the photo's left edge */
-  width: 897.1px;
+  right: calc(var(--gutter) - 32px + 343px); /* tracks .heroImage so the fade stays on the photo's left edge */
+  width: 404px;
   height: 440px;
-  background: linear-gradient(90deg,
-    var(--hero-bg) 59.056%,
-    color-mix(in srgb, var(--hero-bg) 99.5%, transparent) 62.468%,
-    color-mix(in srgb, var(--hero-bg) 96.5%, transparent) 65.88%,
-    color-mix(in srgb, var(--hero-bg) 89.6%, transparent) 69.292%,
-    color-mix(in srgb, var(--hero-bg) 79%, transparent) 72.704%,
-    color-mix(in srgb, var(--hero-bg) 65.3%, transparent) 76.116%,
-    color-mix(in srgb, var(--hero-bg) 50%, transparent) 79.528%,
-    color-mix(in srgb, var(--hero-bg) 34.7%, transparent) 82.94%,
-    color-mix(in srgb, var(--hero-bg) 21%, transparent) 86.352%,
-    color-mix(in srgb, var(--hero-bg) 10.4%, transparent) 89.764%,
-    color-mix(in srgb, var(--hero-bg) 3.5%, transparent) 93.176%,
-    color-mix(in srgb, var(--hero-bg) 0.5%, transparent) 96.588%,
-    transparent 100%);
+  background: linear-gradient(to right, var(--hero-fade));
 }
 
 .heroText {
@@ -231,12 +234,12 @@
   }
 
   .heroImage::after {
-    width: 198px;
+    width: 248px;
   }
 
   .heroGradient {
-    right: calc(var(--gutter) - 32px + 279px);
-    width: 673px;
+    right: calc(var(--gutter) - 32px + 257px);
+    width: 304px;
     height: 400px;
   }
 
@@ -264,20 +267,26 @@
     left: 0;
     width: auto;
     height: 380px;
+    clip-path: none;
   }
 
+  /* Here the photo is full width, so this fades its top edge, beside the navbar. */
   .heroImage::after {
-    display: none;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    height: 90px;
+    background: linear-gradient(to bottom, var(--hero-fade));
   }
 
   .heroGradient {
     top: auto;
     right: 0;
-    bottom: 0;
+    bottom: calc(540px - (var(--nav-top) + var(--nav-h) - 24px) - 380px - 2px); /* the photo's bottom edge */
     left: 0;
     width: auto;
-    height: 260px;
-    background: linear-gradient(to top, var(--hero-bg) 45%, color-mix(in srgb, var(--hero-bg) 60%, transparent) 75%, transparent);
+    height: 220px;
+    background: linear-gradient(to top, var(--hero-fade));
   }
 
   .heroText {
@@ -307,9 +316,9 @@
   scroll-margin-top: 24px;
 }
 
-/* Last section (Unisex) to footer matches the 32px gap from the hero to the first section. */
+/* Same gap to the footer as the product page's last row (.rowSectionLast). */
 .section:last-child {
-  padding-bottom: 32px;
+  padding-bottom: 72px;
 }
 
 .themeNewest {
