@@ -125,7 +125,7 @@ export function PromoForm({ initial, submitLabel, disabled = false, onSubmit }: 
         </div>
         <label className={`${styles.check} ${styles.alignStart}`}>
           <input type="checkbox" checked={values.oncePerCustomer} onChange={(e) => change({ oncePerCustomer: e.target.checked })} />
-          Satu kali per akun
+          <span>Satu kali per akun</span>
         </label>
 
         {!disabled && <button type="submit" className={`${styles.button} ${styles.alignStart}`}>{busy ? "Menyimpan..." : submitLabel}</button>}

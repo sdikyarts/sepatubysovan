@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createFakeDb } from "@/test/fake-db";
-import type { StaffAccess } from "./permissions";
+import { ALL_PERMISSIONS, type StaffAccess } from "./permissions";
 
 const fake = vi.hoisted(() => ({ current: null as ReturnType<typeof createFakeDb> | null }));
 vi.mock("@/lib/db", () => ({
@@ -10,7 +10,7 @@ vi.mock("@/lib/db", () => ({
   containsPattern: (t: string) => `%${t}%`,
 }));
 
-import { addStaff, changeRole, createRole, deleteRole, removeStaff, StaffInputError, updateRole } from "./admin-staff";
+import { addStaff, changeRole, createRole, deleteRole, listRoles, listStaff, removeStaff, StaffInputError, updateRole } from "./admin-staff";
 
 const owner = { id: "u-owner", access: { roleId: "owner", roleName: "Owner", isOwner: true, permissions: [] } as StaffAccess };
 const manager = { id: "u-mgr", access: { roleId: "admin-toko", roleName: "Admin Toko", isOwner: false, permissions: ["staff.manage"] } as StaffAccess };
@@ -145,5 +145,57 @@ describe("roles", () => {
   it("raises StaffInputError so the UI can show the message", async () => {
     shop();
     await expect(deleteRole("nope")).rejects.toBeInstanceOf(StaffInputError);
+  });
+});
+
+describe("saving roles", () => {
+  const withRole = (extra: (sql: string) => { rows: unknown[] } | undefined) => {
+    const db = shop();
+    db.answer((sql, params) => (sql.startsWith("select id, is_owner from roles") ? { rows: params[0] === "gudang" ? [{ id: "gudang", is_owner: false }] : [] } : extra(sql)));
+    return db;
+  };
+  const input = { name: " Gudang ", description: "Stok", permissions: ["products.stock"] };
+
+  it("updates the name, description and permissions", async () => {
+    const db = withRole(() => undefined);
+    await updateRole("gudang", input);
+    expect(db.calls.at(-1)).toEqual({ sql: expect.stringContaining("update roles set name"), params: ["gudang", "Gudang", "Stok", ["products.stock"]] });
+  });
+
+  it("refuses a name another role uses, or a role that is gone", async () => {
+    const db = withRole((sql) => (sql.includes("id <> $2") ? { rows: [{}] } : undefined));
+    await rejects(updateRole("gudang", input), /Sudah ada role/);
+    await rejects(updateRole("hilang", input), /Role tidak ditemukan/);
+    expect(db.statements().some((s) => s.startsWith("update"))).toBe(false);
+  });
+
+  it("deletes a role nobody uses", async () => {
+    const db = withRole((sql) => (sql.includes("where role_id = $1") ? { rows: [{ n: 0 }] } : undefined));
+    await deleteRole("gudang");
+    expect(db.calls.at(-1)).toEqual({ sql: "delete from roles where id = $1", params: ["gudang"] });
+  });
+});
+
+it("reports removing someone who isn't staff", async () => {
+  shop();
+  await rejects(removeStaff(owner, "ghost"), /Staf tidak ditemukan/);
+});
+
+describe("lists", () => {
+  it("shows who added each staff member, and names deleted accounts", async () => {
+    const at = new Date("2026-12-01T00:00:00Z");
+    const row = { user_id: "u-a", name: "Ani", email: "a@test.com", role_id: "owner", role_name: "Owner", is_owner: true, added_by: "Rina", created_at: at };
+    shop().answer(() => ({ rows: [row, { ...row, user_id: "u-x", name: null, email: null, added_by: null }] }));
+    const [ani, gone] = await listStaff();
+    expect(ani).toEqual({ userId: "u-a", name: "Ani", email: "a@test.com", roleId: "owner", roleName: "Owner", isOwner: true, addedBy: "Rina", createdAt: at.toISOString() });
+    expect(gone).toMatchObject({ name: "(akun dihapus)", email: "-", addedBy: null });
+  });
+
+  it("gives the Owner role every permission and drops ones that no longer exist", async () => {
+    const row = { id: "owner", name: "Owner", description: "", permissions: [], is_owner: true, member_count: 1 };
+    shop().answer(() => ({ rows: [row, { ...row, id: "gudang", is_owner: false, permissions: ["products.stock", "launch.rockets"] }] }));
+    const [ownerRole, gudang] = await listRoles();
+    expect(ownerRole.permissions).toEqual(ALL_PERMISSIONS);
+    expect(gudang.permissions).toEqual(["products.stock"]);
   });
 });

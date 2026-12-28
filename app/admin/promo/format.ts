@@ -2,7 +2,8 @@ import type { AdminPromo } from "@/lib/admin-promos";
 import { formatIdr } from "@/lib/products";
 import { formatDay, type PromoStatus } from "@/lib/promo";
 
-export const promoTone = (status: PromoStatus) => (status === "Aktif" ? "moving" : status === "Terjadwal" ? "done" : "cancelled");
+const TONE: Record<PromoStatus, string> = { Aktif: "moving", Terjadwal: "done", Berakhir: "cancelled", "Kuota habis": "cancelled", Nonaktif: "cancelled" };
+export const promoTone = (status: PromoStatus) => TONE[status];
 
 export const discountText = (p: Pick<AdminPromo, "kind" | "value">) => (p.kind === "percent" ? `${p.value}%` : `IDR ${formatIdr(p.value)}`);
 

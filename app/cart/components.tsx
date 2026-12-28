@@ -69,7 +69,7 @@ function PromoField({ subtotal }: Readonly<{ subtotal: number }>) {
   if (promo) {
     return (
       <div className={styles.promo}>
-        <p className={styles.promoApplied} role="status">Kode <strong>{promo.code}</strong> dipakai</p>
+        <output className={styles.promoApplied}>Kode <strong>{promo.code}</strong> dipakai</output>
         <button type="button" className={styles.promoRemove} aria-label={`Hapus kode ${promo.code}`} onClick={() => updateCheckout({ promo: undefined })}>Hapus</button>
         {subtotal < promo.minSubtotal && <p className={styles.promoMessage}>{minSubtotalMessage(promo.minSubtotal)}</p>}
       </div>

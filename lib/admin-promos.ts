@@ -72,10 +72,12 @@ function wholeNumber(value: unknown, label: string, max: number) {
   return n;
 }
 
-const optional = (value: unknown) => String(value ?? "").trim() || null;
+/** Form values come from the browser, so anything that isn't text counts as empty. */
+const textOf = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+const optional = (value: unknown) => textOf(value) || null;
 
 function day(value: unknown, label: string) {
-  const text = String(value ?? "");
+  const text = textOf(value);
   const date = /^\d{4}-\d{2}-\d{2}$/.test(text) ? new Date(`${text}T00:00:00Z`) : null;
   // The round trip rejects days that don't exist, such as 2027-02-30.
   if (!date || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== text) throw new PromoInputError(`${label} tidak valid.`);
