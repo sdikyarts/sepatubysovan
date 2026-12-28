@@ -11,11 +11,11 @@ import styles from "./home.module.css";
 // a deeper shade of the Figma grey #948181, because the yellow title on #948181 is 2.81:1
 // (fails even large-text AA); on #6e5f5f it is 4.64:1.
 const SLIDES = [
-  { id: "terbaru", title: "Koleksi Terbaru", href: "/produk", color: "#1e1e20", image: "/home/new-balance-mrcx3fd.png", alt: "Sepatu lari New Balance hitam dan kuning" },
-  { id: "men", title: "Koleksi Men", href: "/produk/men", color: "#204478", image: "/home/hoka-cielo-x1.png", alt: "Sepatu lari HOKA biru muda" },
-  { id: "women", title: "Koleksi Women", href: "/produk/women", color: "#ab2975", image: "/home/puma-playstation.png", alt: "Sepatu Puma x PlayStation putih dan biru" },
-  { id: "unisex", title: "Koleksi Unisex", href: "/produk/unisex", color: "#6e5f5f", image: "/home/skechers-256009.png", alt: "Sepatu Skechers abu-abu dan hitam" },
-  { id: "kids", title: "Koleksi Kids", href: "/produk/kids", color: "#b8441a", image: "/home/converse-malden-street.png", alt: "Sepatu anak Converse cokelat bata" },
+  { id: "terbaru", title: "Koleksi Terbaru", href: "/produk", color: "#1e1e20", image: "/home/hero/new-balance-mrcx3fd.webp", alt: "Sepatu lari New Balance hitam dan kuning" },
+  { id: "men", title: "Koleksi Men", href: "/produk/men", color: "#204478", image: "/home/hero/hoka-cielo-x1.webp", alt: "Sepatu lari HOKA biru muda" },
+  { id: "women", title: "Koleksi Women", href: "/produk/women", color: "#ab2975", image: "/home/hero/puma-playstation.webp", alt: "Sepatu Puma x PlayStation putih dan biru" },
+  { id: "unisex", title: "Koleksi Unisex", href: "/produk/unisex", color: "#6e5f5f", image: "/home/hero/skechers-256009.webp", alt: "Sepatu Skechers abu-abu dan hitam" },
+  { id: "kids", title: "Koleksi Kids", href: "/produk/kids", color: "#b8441a", image: "/home/hero/converse-malden-street.webp", alt: "Sepatu anak Converse cokelat bata" },
 ] as const;
 
 const INTERVAL = 3000; // each slide, including its 600ms fade in
@@ -60,7 +60,7 @@ export default function HeroCarousel() {
         <div key={s.id} className={styles.heroSlide} data-active={i === index} aria-hidden={i !== index} style={{ "--hero-bg": s.color } as CSSProperties}>
           <div className={styles.heroImage}>
             <div className={`${shared.crop} ${styles.heroPhoto}`}>
-              <Image src={s.image} alt={i === index ? s.alt : ""} fill sizes="828px" preload={i === 0} />
+              <Image src={s.image} alt={i === index ? s.alt : ""} fill sizes="(max-width: 767px) 440px, 828px" preload={i === 0} />
             </div>
           </div>
           <div className={styles.heroGradient} />

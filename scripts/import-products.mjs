@@ -4,15 +4,20 @@
 //
 //   node --env-file=.env.local scripts/import-products.mjs db/catalog/instagram.json <photo folder>
 //
+// To replace only the photos, add a new version name (browsers keep old files for a year, so new
+// photos need new addresses). Products whose photos were changed in the admin area are skipped:
+//
+//   node --env-file=.env.local scripts/import-products.mjs db/catalog/instagram.json <photo folder> hq
+//
 // The photo folder holds <product id>-1.webp, <product id>-2.webp, ... in gallery order.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import pg from "pg";
 
-const [catalogFile, photoDir] = process.argv.slice(2);
+const [catalogFile, photoDir, version] = process.argv.slice(2);
 if (!catalogFile || !photoDir) {
-  console.error("Usage: node --env-file=.env.local scripts/import-products.mjs <catalogue.json> <photo folder>");
+  console.error("Usage: node --env-file=.env.local scripts/import-products.mjs <catalogue.json> <photo folder> [new photo version]");
   process.exit(1);
 }
 
@@ -20,8 +25,11 @@ const BUCKET = "product-photos"; // same bucket and URL shape as lib/admin-produ
 const s3 = new S3Client({ forcePathStyle: true });
 const products = JSON.parse(await readFile(catalogFile, "utf8"));
 
+const keyOf = (id, n, v) => `products/${id}/${v ? `${v}-` : ""}${n}.webp`;
+const urlOf = (key) => `${process.env.AWS_ENDPOINT_URL_S3}/${BUCKET}/${key}`;
+
 async function upload(id, n) {
-  const key = `products/${id}/${n}.webp`;
+  const key = keyOf(id, n, version);
   const exists = await s3.send(new HeadObjectCommand({ Bucket: BUCKET, Key: key })).then(() => true, (error) => {
     if (error.$metadata?.httpStatusCode === 404) return false;
     throw error;
@@ -32,7 +40,7 @@ async function upload(id, n) {
       ContentType: "image/webp", CacheControl: "public, max-age=31536000, immutable",
     }));
   }
-  return `${process.env.AWS_ENDPOINT_URL_S3}/${BUCKET}/${key}`;
+  return urlOf(key);
 }
 
 const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -51,7 +59,15 @@ try {
   }
   // All products change together, so the shop never shows half an import.
   await client.query("begin");
+  let saved = 0;
   for (const [index, p] of ready.entries()) {
+    if (version) {
+      const imported = p.images.map((_, i) => urlOf(keyOf(p.id, i + 1)));
+      const { rowCount } = await client.query("update products set image = $2, images = $3, updated_at = now() where id = $1 and images = $4::text[]", [p.id, p.images[0], p.images, imported]);
+      if (!rowCount) console.log(`skipped ${p.id}: its photos are not the imported ones`);
+      saved += rowCount;
+      continue;
+    }
     await client.query(
       `insert into products (id, brand, brand_slug, gender, name, image, images, price, old_price, sizes, details, position)
        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
@@ -61,9 +77,10 @@ try {
          details = case when products.details = '[]'::jsonb then excluded.details else products.details end`,
       [p.id, p.brand, slug(p.brand), p.gender, p.name, p.images[0], p.images, p.price, p.oldPrice, p.sizes, JSON.stringify(p.details), index + 1],
     );
+    saved += 1;
   }
   await client.query("commit");
-  console.log(`branch ${process.env.NEON_BRANCH ?? "?"}: ${ready.length} products saved.`);
+  console.log(`branch ${process.env.NEON_BRANCH ?? "?"}: ${saved} products saved.`);
 } catch (error) {
   await client.query("rollback").catch(() => {});
   throw error;
