@@ -19,7 +19,7 @@ export default function CartPage() {
   return (
     <CartShell crumbs={[{ label: "Home", href: "/" }, { label: "Cart" }]}>
       <section className={styles.left}>
-        <PageTitle title="Cart Saya" subtitle="Pesanan Anda memenuhi persyaratan gratis biaya pengiriman" />
+        <PageTitle title="Cart Saya" subtitle="Pengiriman reguler gratis untuk semua pesanan" />
         {hydrated && !lines.length ? <EmptyCart /> : (
           <ul className={styles.cartItems}>
             {lines.map((line) => (

@@ -4,6 +4,8 @@ import { useSyncExternalStore } from "react";
 import type { PromoRule } from "@/lib/promo";
 import type { CartItem } from "@/lib/store";
 
+export { shippingOptions } from "@/lib/shipping";
+
 export type Contact = { name: string; email: string; phone: string; taxInvoice: boolean };
 export type Address = { street: string; province: string; city: string; district: string; postalCode: string; note: string };
 export type ShippingId = "reguler" | "express" | "pickup";
@@ -30,11 +32,6 @@ export type Checkout = {
   order?: PlacedOrder;
 };
 
-export const shippingOptions: Record<ShippingId, { label: string; eta: string; cost: number; theme: string }> = {
-  reguler: { label: "Reguler", eta: "2-4 Hari Kerja", cost: 0, theme: "#b8441a" },
-  express: { label: "Express", eta: "1-2 Hari Kerja", cost: 25_000, theme: "#ab2975" },
-  pickup: { label: "Pick-Up (Semarang)", eta: "Offline di Toko Semarang", cost: 0, theme: "#948181" },
-};
 
 /** Logo sizes and tile colours come from the Figma payment section (43:1873). */
 export const paymentGroups: { title: string; methods: { id: PaymentId; label: string; background: string; width: number; height: number; crop?: string }[] }[] = [

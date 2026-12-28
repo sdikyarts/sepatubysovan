@@ -12,6 +12,7 @@ import {
   addressRows, CartShell, contactRows, DetailList, EmptyCart, OrderSummary, PaymentLogo,
   ShippingCard, StepHeader, subtotalOf, toLines,
 } from "./components";
+import { syncAccount } from "@/lib/store";
 import { updateCheckout } from "./checkout-store";
 
 const a = makeProduct({ id: "a", name: "Alpha", price: 100_000, oldPrice: 200_000 });
@@ -145,8 +146,10 @@ describe("small pieces", () => {
     expect(screen.getByRole("img", { name: "OVO" })).toBeTruthy();
   });
 
-  it("EmptyCart links to the shop", () => {
+  it("EmptyCart waits for the saved cart, then links to the shop", async () => {
     render(<EmptyCart />);
+    expect(screen.getByText("Memuat cart...")).toBeTruthy();
+    await act(() => syncAccount(false));
     expect(screen.getByText("Cart Anda masih kosong.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Mulai Belanja" }).getAttribute("href")).toBe("/produk");
   });

@@ -8,7 +8,7 @@ import { formatIdr, productHref, type Product } from "@/lib/products";
 import { useCatalog } from "../components/CatalogProvider";
 import { statusNote } from "@/lib/order-flow";
 import type { Order, OrderStatus } from "@/lib/orders";
-import { OrderItem } from "./ui";
+import { AddressList, OrderItem } from "./ui";
 import styles from "../account.module.css";
 
 // The signed-in customer's own orders, from Postgres via /api/orders. A new account has none.
@@ -82,27 +82,6 @@ export function OrdersSummary() {
       </ul>
       <Link href="/profil/riwayat-pesanan" className={styles.primary}>Lihat Semua Pesanan</Link>
     </>
-  );
-}
-
-/** Profile page: shipping address from the latest delivered-to-address order. */
-export function LatestAddress() {
-  const orders = useOrders();
-  if (!orders) return null;
-  const address = orders.find((o) => o.address)?.address;
-  if (!address) return <p className={styles.empty}>Belum ada alamat. Alamat tersimpan setelah pesanan pertama Anda.</p>;
-  return <AddressList address={address} />;
-}
-
-function AddressList({ address }: Readonly<{ address: NonNullable<Order["address"]> }>) {
-  const rows = [
-    ["Alamat Lengkap", address.street], ["Provinsi", address.province], ["Kota/Kabupaten", address.city],
-    ["Kecamatan", address.district], ["Kode Pos", address.postalCode], ["Catatan untuk Kurir", address.note || "-"],
-  ];
-  return (
-    <dl className={styles.details}>
-      {rows.map(([label, value]) => [<dt key={`${label}-t`}>{label}</dt>, <dd key={`${label}-d`}>{value}</dd>])}
-    </dl>
   );
 }
 

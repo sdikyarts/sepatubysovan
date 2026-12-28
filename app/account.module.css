@@ -68,31 +68,6 @@
   gap: 10px;
 }
 
-.input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 8px;
-  background: #c7bdbd;
-  color: #0f0f0f;
-  font-size: 14px;
-  font-weight: 500;
-  outline: none;
-}
-
-.input::placeholder {
-  color: #0f0f0f;
-}
-
-.input:focus-visible {
-  outline: 2px solid #204478;
-}
-
-.input[aria-invalid="true"] {
-  outline: 2px solid #dc5722;
-}
-
 .hint {
   font-size: 12px;
   font-weight: 500;
@@ -152,6 +127,16 @@
 
 .link:hover {
   text-decoration: underline;
+}
+
+.inlineLink {
+  color: #204478;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.inlineLink:hover {
+  color: #0f0f0f;
 }
 
 .primary,
@@ -287,6 +272,38 @@
   font-size: 18px;
   font-weight: 700;
   text-transform: uppercase;
+}
+
+/* Edit in a section heading: looks like .link, but it's a button. */
+.editButton {
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #204478;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.editButton:hover {
+  text-decoration: underline;
+}
+
+.editButton:active {
+  color: #0f0f0f;
+}
+
+.editButton:focus-visible {
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+}
+
+.editForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .subheading {
@@ -590,10 +607,18 @@
 /* ===================== Responsive (Figma tablet 71:8533…72:9430, mobile 71:8837…72:9874) ===================== */
 @media (max-width: 1023px) {
   /* Fingers need 44px. Text links grow without moving the lines around them. */
-  .input,
   .form .primary,
+  .editForm .primary,
+  .editForm .secondary,
   .form .checkbox {
     min-height: 44px;
+  }
+
+  .editButton {
+    min-width: 44px;
+    min-height: 44px;
+    margin: -12px 0;
+    text-align: right;
   }
 
   .form .link,

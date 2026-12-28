@@ -1,0 +1,143 @@
+/* Text page: topic list beside one reading column (about 70 characters wide). */
+.layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 640px);
+  align-items: start;
+  gap: 48px;
+}
+
+.topics {
+  position: sticky;
+  top: calc(var(--nav-top) + var(--nav-h) + 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.topics a {
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #6e5f5f;
+  font-weight: 600;
+}
+
+.topics a:hover {
+  background: #e5dede;
+  color: #0f0f0f;
+}
+
+.topics a:active {
+  background: #c7bdbd;
+}
+
+.topics a:focus-visible,
+.content a:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+/* A text page without the topic list. */
+.single {
+  max-width: 640px;
+}
+
+/* Linked sections stop below the sticky navbar instead of underneath it. */
+.content section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-margin-top: calc(var(--nav-top) + var(--nav-h) + 24px);
+}
+
+.content h2 {
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.content h3 {
+  margin-top: 8px;
+  color: #204478;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.content h3 + p {
+  margin-top: -8px;
+}
+
+.content ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 20px;
+  list-style: decimal;
+}
+
+.content p a,
+.content li a {
+  color: #204478;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.content p a:hover,
+.content li a:hover {
+  color: #0f0f0f;
+}
+
+.notice {
+  color: #b8441a;
+  font-weight: 600;
+}
+
+.content table {
+  border-collapse: collapse;
+}
+
+.content th,
+.content td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid #e5dede;
+  text-align: left;
+}
+
+.content thead th {
+  border-color: #c7bdbd;
+  color: #6e5f5f;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.content tbody th {
+  font-weight: 600;
+}
+
+@media (max-width: 1023px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .topics {
+    position: static;
+    flex-flow: row wrap;
+    margin: 0 -12px;
+  }
+
+  .topics a {
+    display: inline-flex;
+    min-height: 44px;
+    box-sizing: border-box;
+    align-items: center;
+  }
+}

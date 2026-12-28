@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import Image from "next/image";
 import shared from "../components/shared.module.css";
+import type { Address } from "@/lib/orders";
 import { formatIdr, type Product } from "@/lib/products";
 import styles from "../account.module.css";
 
@@ -35,5 +36,17 @@ export function Breadcrumb({ trail }: Readonly<{ trail: { label: string; href?: 
         </Fragment>
       ))}
     </nav>
+  );
+}
+
+export function AddressList({ address }: Readonly<{ address: Address }>) {
+  const rows = [
+    ["Alamat Lengkap", address.street], ["Provinsi", address.province], ["Kota/Kabupaten", address.city],
+    ["Kecamatan", address.district], ["Kode Pos", address.postalCode], ["Catatan untuk Kurir", address.note || "-"],
+  ];
+  return (
+    <dl className={styles.details}>
+      {rows.map(([label, value]) => <Fragment key={label}><dt>{label}</dt><dd>{value}</dd></Fragment>)}
+    </dl>
   );
 }

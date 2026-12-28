@@ -402,27 +402,16 @@
   opacity: 0.5;
 }
 
-.fields,
-.addressGrid {
+.fields {
   display: grid;
   gap: 12px;
 }
 
-.addressGrid {
-  grid-template-columns: 1fr 1fr;
-}
-
-.span2 {
-  grid-column: span 2;
-}
-
-.fields input,
-.addressGrid input,
 .promo input {
   height: 40px;
   box-sizing: border-box;
   padding: 8px 12px;
-  border: 0;
+  border: 1px solid #948181;
   border-radius: 8px;
   background: #c7bdbd;
   color: #0f0f0f;
@@ -430,14 +419,10 @@
   font-weight: 500;
 }
 
-.fields input::placeholder,
-.addressGrid input::placeholder,
 .promo input::placeholder {
   color: #0f0f0f;
 }
 
-.fields input:focus-visible,
-.addressGrid input:focus-visible,
 .promo input:focus-visible {
   outline: 2px solid #204478;
 }
@@ -752,8 +737,6 @@ button.shippingCard {
    Steps first, order summary below; on mobile everything stacks to one column. */
 @media (max-width: 1023px) {
   /* Fingers need 44px. */
-  .fields input,
-  .addressGrid input,
   .promo input,
   .primaryButton,
   .secondaryButton {
@@ -793,14 +776,8 @@ button.shippingCard {
   }
 
   .shippingGrid,
-  .addressGrid,
   .buttonPair {
     grid-template-columns: 1fr;
-  }
-
-  /* A span of 2 would add a second column to the one-column grid. */
-  .span2 {
-    grid-column: auto;
   }
 
   /* Key/value rows: label above value. */
