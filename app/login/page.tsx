@@ -28,7 +28,7 @@ export default function LoginPage() {
     const authError = await authFailure(authClient.signIn.email({ email, password, rememberMe: data.get("remember") === "on" }));
     setPending(false);
     if (authError) {
-      return setError(authError.status === 401 || authError.code === "INVALID_EMAIL_OR_PASSWORD" ? "Email atau password salah." : "Gagal masuk. Coba lagi sebentar lagi.");
+      return setError(authError.status === 401 || authError.code === "INVALID_EMAIL_OR_PASSWORD" ? "Email atau password salah." : "Gagal login. Coba lagi sebentar lagi.");
     }
     // Staff land in the admin area; customers on the homepage.
     const isStaff = (await fetch("/api/admin/me").catch(() => null))?.ok;
@@ -37,8 +37,8 @@ export default function LoginPage() {
 
   return (
     <AuthForm
-      title="Masuk"
-      subtitle="Masuk untuk melihat pesanan dan wishlist Anda"
+      title="Login"
+      subtitle="Login untuk melihat pesanan dan wishlist Anda"
       error={error}
       pending={pending}
       onChange={() => setError("")}

@@ -45,6 +45,11 @@
   line-height: 1.7;
 }
 
+/* A text page without the topic list. */
+.single {
+  max-width: 640px;
+}
+
 /* Linked sections stop below the sticky navbar instead of underneath it. */
 .content section {
   display: flex;

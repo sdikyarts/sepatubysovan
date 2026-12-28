@@ -44,8 +44,8 @@ export function ResetPasswordForm() {
     ),
     saved: (
       <>
-        <output>Password baru tersimpan. Masuk dengan password baru Anda.</output>
-        <Link href="/login" className={styles.primary}>Masuk</Link>
+        <output>Password baru tersimpan. Login dengan password baru Anda.</output>
+        <Link href="/login" className={styles.primary}>Login</Link>
       </>
     ),
   }[state];
@@ -60,7 +60,7 @@ export function ResetPasswordForm() {
       onChange={() => setError("")}
       onSubmit={save}
       done={done}
-      switchLink={state === "saved" ? null : <>Ingat password Anda? <Link href="/login">Masuk</Link></>}
+      switchLink={state === "saved" ? null : <>Ingat password Anda? <Link href="/login">Login</Link></>}
     >
       <AuthInputs fields={fields} />
       <p className={styles.hint}>{PASSWORD_RULE}</p>

@@ -81,13 +81,38 @@ export type CartItem = { productId: string; size: string; quantity: number };
 const cartStore = createStore<CartItem[]>("sbs-cart", [], "/api/cart", "items");
 const wishlistStore = createStore<string[]>("sbs-wishlist", [], "/api/wishlist", "ids");
 
+// False until the first sync is done. Before that an empty list may only mean "not loaded yet".
+let synced = false;
+const syncListeners = new Set<() => void>();
+function markSynced() {
+  synced = true;
+  syncListeners.forEach((listener) => listener());
+}
+
+/** True once the cart and wishlist are known, so pages don't call them empty too early. */
+export function useSavedReady() {
+  return useSyncExternalStore((listener) => {
+    syncListeners.add(listener);
+    return () => syncListeners.delete(listener);
+  }, () => synced, () => false);
+}
+
 /** Called by AccountSync when the session changes. */
 export async function syncAccount(signedIn: boolean) {
   if (!signedIn) {
     cartStore.resetToGuest();
     wishlistStore.resetToGuest();
+    markSynced();
     return;
   }
+  try {
+    await loadAccounts();
+  } finally {
+    markSynced(); // also when loading failed: an empty list beats loading forever
+  }
+}
+
+async function loadAccounts() {
   await Promise.all([
     wishlistStore.loadAccount((account, guest) => [...new Set([...account, ...guest])], (ids) => !ids.length),
     cartStore.loadAccount((account, guest) => {

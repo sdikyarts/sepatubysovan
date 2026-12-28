@@ -43,7 +43,7 @@ export default function RegisterPage() {
     const authError = await authFailure(authClient.signUp.email({ name: get("name"), email: get("email"), password: formText(data, "password") }));
     if (authError) {
       setPending(false);
-      return setError(authError.code === "USER_ALREADY_EXISTS" || authError.status === 422 ? "Email sudah terdaftar. Silakan masuk." : "Gagal mendaftar. Coba lagi sebentar lagi.");
+      return setError(authError.code === "USER_ALREADY_EXISTS" || authError.status === 422 ? "Email sudah terdaftar. Silakan login." : "Gagal mendaftar. Coba lagi sebentar lagi.");
     }
     // Phone lives in our own customer_profiles table (Better Auth users have no phone field).
     await fetch("/api/profile", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: get("phone") }) });
@@ -59,11 +59,11 @@ export default function RegisterPage() {
       pending={pending}
       onChange={() => setError("")}
       onSubmit={signUp}
-      switchLink={<>Sudah punya akun? <Link href="/login">Masuk</Link></>}
+      switchLink={<>Sudah punya akun? <Link href="/login">Login</Link></>}
     >
       <AuthInputs fields={fields} />
       <p className={styles.hint}>{PASSWORD_RULE}</p>
-      <AuthCheckbox name="terms">Saya setuju dengan Syarat &amp; Ketentuan sepatubysovan</AuthCheckbox>
+      <AuthCheckbox name="terms">Saya setuju dengan <Link href="/syarat" target="_blank" className={styles.inlineLink}>Syarat &amp; Ketentuan</Link></AuthCheckbox>
     </AuthForm>
   );
 }

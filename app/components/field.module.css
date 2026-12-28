@@ -16,7 +16,7 @@
   height: 40px;
   box-sizing: border-box;
   padding: 8px 12px;
-  border: 0;
+  border: 1px solid #948181; /* the fill alone is too close to the page colour to mark the edge */
   border-radius: 8px;
   background: #c7bdbd;
   color: #0f0f0f;

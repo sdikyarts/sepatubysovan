@@ -36,7 +36,7 @@ export default function ForgotPasswordPage() {
       onSubmit={requestLink}
       // Worded the same whether or not the account exists, so nobody can test which emails are registered.
       done={sentTo ? <output>Jika {sentTo} terdaftar, tautannya sudah kami kirim. Cek juga folder spam. Tautan hanya berlaku sebentar, jadi segera buka.</output> : undefined}
-      switchLink={<>Ingat password Anda? <Link href="/login">Masuk</Link></>}
+      switchLink={<>Ingat password Anda? <Link href="/login">Login</Link></>}
     >
       <AuthInputs fields={fields} />
     </AuthForm>

@@ -537,6 +537,13 @@
   flex: 0 0 250px;
 }
 
+.demoNote {
+  color: #e2d285;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
 .footer hr {
   width: 100%;
   height: 1px;

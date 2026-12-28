@@ -129,6 +129,16 @@
   text-decoration: underline;
 }
 
+.inlineLink {
+  color: #204478;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.inlineLink:hover {
+  color: #0f0f0f;
+}
+
 .primary,
 .secondary {
   display: flex;

@@ -28,13 +28,13 @@ afterEach(() => vi.unstubAllGlobals());
 it("login validates, clears the error on typing, then signs in", async () => {
   m.signIn.mockResolvedValue({ error: null });
   render(<LoginPage />);
-  submit("Masuk");
+  submit("Login");
   expect(screen.getByRole("alert").textContent).toBe("Masukkan email yang valid.");
   type("Email", "ani@test.com");
   expect(screen.queryByRole("alert")).toBeNull();
   type("Password", "rahasia1");
   fireEvent.click(screen.getByLabelText("Ingat saya"));
-  submit("Masuk");
+  submit("Login");
   await waitFor(() => expect(m.leave).toHaveBeenCalledWith("/"));
   expect(m.signIn).toHaveBeenCalledWith({ email: "ani@test.com", password: "rahasia1", rememberMe: true });
 });
@@ -45,7 +45,7 @@ it("login sends staff to the admin area", async () => {
   render(<LoginPage />);
   type("Email", "rina@test.com");
   type("Password", "rahasia1");
-  submit("Masuk");
+  submit("Login");
   await waitFor(() => expect(m.leave).toHaveBeenCalledWith("/admin"));
 });
 
@@ -54,7 +54,7 @@ it("login reports a wrong password", async () => {
   render(<LoginPage />);
   type("Email", "ani@test.com");
   type("Password", "salah");
-  submit("Masuk");
+  submit("Login");
   expect((await screen.findByRole("alert")).textContent).toBe("Email atau password salah.");
   expect(m.leave).not.toHaveBeenCalled();
 });

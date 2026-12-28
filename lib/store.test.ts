@@ -131,3 +131,16 @@ describe("signing in and out", () => {
     expect(result.current.items).toEqual([]);
   });
 });
+
+describe("useSavedReady", () => {
+  it("turns true after the first sync, even when loading the account fails", async () => {
+    const { syncAccount, useSavedReady } = await loadStore();
+    const { result } = renderHook(() => useSavedReady());
+    expect(result.current).toBe(false);
+    vi.mocked(fetch).mockRejectedValue(new Error("offline"));
+    await act(async () => {
+      await syncAccount(true).catch(() => {});
+    });
+    expect(result.current).toBe(true);
+  });
+});

@@ -131,6 +131,16 @@ describe("Footer and PageLoading", () => {
     expect(screen.getByText(/2026 sepatubysovan/)).toBeTruthy();
   });
 
+  it("offers Profil instead of Login and Daftar once signed in, and links the shop's contacts", () => {
+    const { rerender } = render(<Footer />);
+    expect(screen.getByRole("link", { name: "Daftar" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "@sepatubysovan" }).getAttribute("href")).toContain("instagram.com/sepatubysovan");
+    auth.useSession.mockReturnValue({ data: { user: { id: "u1" } }, isPending: false });
+    rerender(<Footer />);
+    expect(screen.queryByRole("link", { name: "Daftar" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Profil" })).toBeTruthy();
+  });
+
   it("shows a loading main between navbar and footer", () => {
     render(<PageLoading />);
     expect(screen.getByRole("main").getAttribute("aria-busy")).toBe("true");

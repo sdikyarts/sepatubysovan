@@ -95,7 +95,7 @@ function ContactForm({ name: initialName, phone: initialPhone, onSaved, onClose 
     <EditForm onSave={save} onClose={onClose}>
       <Field label="Nama Customer" required maxLength={80} pattern=".*\S.*" title="Nama tidak boleh kosong" autoComplete="name" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
       <Field label="Nomor Telepon/WhatsApp" required type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
-      <p className={styles.hint}>Email dipakai untuk masuk, jadi tidak bisa diubah di sini.</p>
+      <p className={styles.hint}>Email dipakai untuk login, jadi tidak bisa diubah di sini.</p>
     </EditForm>
   );
 }

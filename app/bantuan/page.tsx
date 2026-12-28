@@ -43,8 +43,8 @@ export default function HelpPage() {
                 <li>Pilih tipe pengiriman dan isi alamat. Untuk Pick-Up, alamat tidak perlu diisi.</li>
                 <li>Masukkan kode promo jika punya, pilih metode pembayaran, lalu tekan Bayar Pesanan.</li>
               </ol>
-              <p><Link href="/login">Masuk</Link> sebelum checkout supaya pesanan tersimpan di akun Anda dan statusnya bisa dilihat di Riwayat Pesanan.</p>
-              <p className={styles.notice}>Checkout masih prototipe: tidak ada pembayaran asli dan tidak ada uang yang ditarik.</p>
+              <p><Link href="/login">Login</Link> sebelum checkout supaya pesanan tersimpan di akun Anda dan statusnya bisa dilihat di Riwayat Pesanan.</p>
+              <p className={styles.notice}>Ini situs demo: pesanan tidak diproses dan tidak ada uang yang ditarik. Kontak di bawah halaman adalah milik toko aslinya, jadi jangan hubungi mereka soal pesanan dari situs ini. <Link href="/syarat">Baca Syarat &amp; Ketentuan</Link></p>
             </section>
 
             <section id="pengiriman" aria-labelledby="judul-pengiriman">
@@ -68,9 +68,9 @@ export default function HelpPage() {
             <section id="pengembalian" aria-labelledby="judul-pengembalian">
               <h2 id="judul-pengembalian">Pengembalian &amp; Penukaran</h2>
               <p>Anda bisa mengembalikan atau menukar sepatu dalam waktu 7 hari, selama belum pernah dipakai dan masih disertai label.</p>
-              <p>Hubungi kami lewat kontak di bagian bawah halaman ini dengan nomor pesanan Anda. Nomornya berawalan SBS dan ada di Riwayat Pesanan.</p>
+              <p>Siapkan nomor pesanan Anda. Nomornya berawalan SBS dan ada di Riwayat Pesanan.</p>
               <h3>Membatalkan pesanan</h3>
-              <p>Pesanan bisa dibatalkan selama statusnya masih Dibayar atau Dikemas. Hubungi kami dengan nomor pesanan Anda.</p>
+              <p>Pesanan bisa dibatalkan selama statusnya masih Dibayar atau Dikemas.</p>
             </section>
 
             <section id="faq" aria-labelledby="judul-faq">
@@ -82,7 +82,7 @@ export default function HelpPage() {
               <h3>Kenapa kode promo saya ditolak?</h3>
               <p>Pesan di bawah kolom kode menyebutkan alasannya, misalnya belanja belum mencapai minimal, kuotanya habis, atau kodenya sudah pernah Anda pakai. Satu pesanan hanya bisa memakai satu kode, dan potongannya tidak berlaku untuk ongkos kirim.</p>
               <h3>Bagaimana mengubah alamat atau nomor telepon?</h3>
-              <p>Buka <Link href="/profil">Profil</Link>, lalu tekan Edit. Perubahan itu tidak mengubah pesanan yang sudah dibuat. Untuk pesanan yang belum dikirim, hubungi kami.</p>
+              <p>Buka <Link href="/profil">Profil</Link>, lalu tekan Edit. Perubahan itu tidak mengubah pesanan yang sudah dibuat.</p>
               <h3>Lupa password?</h3>
               <p>Minta tautan untuk membuat password baru di halaman <Link href="/lupa-password">Lupa Password</Link>.</p>
             </section>
