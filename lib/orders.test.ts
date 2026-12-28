@@ -74,15 +74,46 @@ describe("createOrder", () => {
   });
 });
 
+describe("createOrder with a promo code", () => {
+  const promo = {
+    code: "HEMAT10", kind: "percent", value: 10, max_discount: 100_000, min_subtotal: 0, starts_on: "2020-01-01", ends_on: null,
+    usage_limit: null, once_per_customer: true, active: true,
+  };
+  const seed = (mine: number) => fake.current!.answer((sql, params) => {
+    if (sql.includes("insert into orders")) return { rows: [{ id: params[0], created_at: new Date("2026-12-01T00:00:00Z") }] };
+    if (sql.includes("from promo_codes")) return { rows: [promo] };
+    if (sql.includes("where promo_code")) return { rows: [{ used: mine, mine }] };
+    return undefined;
+  });
+
+  it("locks the code and takes the capped discount off the products, not the shipping", async () => {
+    seed(0);
+    const order = await createOrder("u1", { ...base, promoCode: "hemat10" });
+    expect(order).toMatchObject({ promoCode: "HEMAT10", discount: 100_000, total: 1789000 * 2 - 100_000 + 25_000 });
+    expect(fake.current!.statements()[1]).toContain("for update");
+    const insert = fake.current!.calls.find((c) => c.sql.includes("insert into orders"))!;
+    expect(insert.params.slice(6)).toEqual([25_000, "HEMAT10", 100_000, order.total]);
+  });
+
+  it("refuses the order when the code can't be used", async () => {
+    seed(1);
+    const attempt = createOrder("u1", { ...base, promoCode: "HEMAT10" });
+    await expect(attempt).rejects.toBeInstanceOf(OrderInputError);
+    await expect(attempt).rejects.toThrow("sudah memakai");
+    expect(fake.current!.statements()).toContain("rollback");
+    expect(fake.current!.calls.some((c) => c.sql.includes("insert into orders"))).toBe(false);
+  });
+});
+
 describe("reading orders", () => {
   const row = {
-    id: "SBS-1", status: "Dikirim", shipping: "reguler", payment: "ovo", contact, address, shipping_cost: 0, total: 5,
+    id: "SBS-1", status: "Dikirim", shipping: "reguler", payment: "ovo", contact, address, shipping_cost: 0, promo_code: "HEMAT10", discount: 3, total: 5,
     courier: "JNE", tracking_number: "123", created_at: new Date("2026-12-02T00:00:00Z"), items: [],
   };
   it("lists the user's orders", async () => {
     fake.current!.answer(() => ({ rows: [row] }));
     const [o] = await listOrders("u1");
-    expect(o).toEqual({ id: "SBS-1", status: "Dikirim", shipping: "reguler", payment: "ovo", contact, address, shippingCost: 0, total: 5, courier: "JNE", trackingNumber: "123", createdAt: "2026-12-02T00:00:00.000Z", items: [] });
+    expect(o).toEqual({ id: "SBS-1", status: "Dikirim", shipping: "reguler", payment: "ovo", contact, address, shippingCost: 0, promoCode: "HEMAT10", discount: 3, total: 5, courier: "JNE", trackingNumber: "123", createdAt: "2026-12-02T00:00:00.000Z", items: [] });
     expect(fake.current!.calls[0].params).toEqual(["u1"]);
   });
   it("gets one order scoped to the user", async () => {

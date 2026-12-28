@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState } from "react";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import ProductCard from "../components/ProductCard";
 import shared from "../components/shared.module.css";
 import { formatIdr, searchProducts, type Gender } from "@/lib/products";
 import { useCatalog } from "../components/CatalogProvider";
+import Accordion from "./Accordion";
 import Breadcrumb from "./Breadcrumb";
 import styles from "./produk.module.css";
 
@@ -15,25 +16,6 @@ const PRICE_MIN = 100_000;
 const PRICE_MAX = 9_999_000;
 const SIZE_MIN = 10;
 const SIZE_MAX = 50;
-
-function FilterGroup({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
-  const [open, setOpen] = useState(true);
-  // Tablet and mobile (Figma 68:7071 / 68:7539): filter groups start collapsed above the results.
-  useEffect(() => {
-    if (window.matchMedia("(max-width: 1023px)").matches) setOpen(false);
-  }, []);
-  return (
-    <div className={styles.filterGroup}>
-      <button type="button" className={styles.filterToggle} aria-expanded={open} onClick={() => setOpen(!open)}>
-        {title}
-        <Image src="/produk/chevron.svg" width={10.574} height={18} alt="" className={styles.chevron} />
-      </button>
-      <div className={styles.panel} data-open={open} inert={!open}>
-        <div className={styles.panelInner}>{children}</div>
-      </div>
-    </div>
-  );
-}
 
 function Checkbox({ label, checked, onChange }: Readonly<{ label: string; checked: boolean; onChange: () => void }>) {
   return (
@@ -99,33 +81,33 @@ export default function ProductListing({ title, query = "", gender, crumbs }: Re
         <div className={styles.listing}>
           <aside className={styles.filters} aria-label="Filter produk">
             <h2 className={styles.filterTitle}>Filter</h2>
-            <FilterGroup title="Gender">
+            <Accordion title="Gender" variant="filter">
               <div className={styles.options}>
                 {(["Men", "Women", "Unisex"] as const).map((g) => (
                   <Checkbox key={g} label={g} checked={selectedGenders.includes(g)} onChange={() => setSelectedGenders(toggle(selectedGenders, g))} />
                 ))}
               </div>
-            </FilterGroup>
-            <FilterGroup title="Usia">
+            </Accordion>
+            <Accordion title="Usia" variant="filter">
               <div className={styles.options}>
                 {["Dewasa", "Kids"].map((a) => (
                   <Checkbox key={a} label={a} checked={ages.includes(a)} onChange={() => setAges(toggle(ages, a))} />
                 ))}
               </div>
-            </FilterGroup>
-            <FilterGroup title="Brand">
+            </Accordion>
+            <Accordion title="Brand" variant="filter">
               <div className={styles.options}>
                 {brands.map((b) => (
                   <Checkbox key={b} label={b} checked={selectedBrands.includes(b)} onChange={() => setSelectedBrands(toggle(selectedBrands, b))} />
                 ))}
               </div>
-            </FilterGroup>
-            <FilterGroup title="Rentang Harga">
+            </Accordion>
+            <Accordion title="Rentang Harga" variant="filter">
               <RangeSlider label="Harga" min={PRICE_MIN} max={PRICE_MAX} step={1_000} value={price} onChange={setPrice} format={(n) => `IDR ${formatIdr(n)}`} />
-            </FilterGroup>
-            <FilterGroup title="Rentang Ukuran">
+            </Accordion>
+            <Accordion title="Rentang Ukuran" variant="filter">
               <RangeSlider label="Ukuran" min={SIZE_MIN} max={SIZE_MAX} step={1} value={size} onChange={setSize} format={String} />
-            </FilterGroup>
+            </Accordion>
           </aside>
 
           <section className={styles.results} aria-labelledby="listing-heading">

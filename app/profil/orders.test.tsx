@@ -12,7 +12,7 @@ function makeOrder(overrides: Partial<Order> = {}): Order {
   return {
     id: "SBS-1", status: "Dikirim", shipping: "express", payment: "gopay",
     contact: { name: "Sovan", email: "s@x.id", phone: "0812", taxInvoice: false },
-    address, shippingCost: 25_000, total: 1_025_000, courier: "JNE", trackingNumber: "RESI123",
+    address, shippingCost: 25_000, promoCode: null, discount: 0, total: 1_025_000, courier: "JNE", trackingNumber: "RESI123",
     createdAt: "2026-03-04T05:06:00.000Z",
     items: [{ productId: "p1", size: "41", quantity: 2, unitPrice: 500_000 }, { productId: "gone", size: "40", quantity: 1, unitPrice: 1 }],
     ...overrides,

@@ -1,0 +1,77 @@
+.page {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  padding: 48px max(16px, calc((100% - 560px) / 2));
+  background: #fafafa;
+  color: #0f0f0f;
+  font-size: 14px;
+}
+
+.page h1 {
+  margin-bottom: 4px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.page p {
+  color: #6e5f5f;
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  min-height: 44px;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary {
+  background: #204478;
+  color: #fafafa;
+}
+
+.primary:hover {
+  background: #2b5594;
+}
+
+.primary:active {
+  background: #18355b;
+}
+
+.secondary {
+  background: #e5dede;
+  color: #0f0f0f;
+}
+
+.secondary:hover {
+  background: #d8cfcf;
+}
+
+.secondary:active {
+  background: #c7bdbd;
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid #204478;
+  outline-offset: 2px;
+}

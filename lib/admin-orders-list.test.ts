@@ -54,7 +54,7 @@ it("counts orders that need action", async () => {
 describe("getAdminOrder", () => {
   const contact = { name: "Tamu", email: "tamu@t.com", phone: "1", taxInvoice: false };
   const row = {
-    id: "SBS-1", user_id: "u-old", status: "Dikirim", shipping: "express", payment: "bca", contact, address: null, shipping_cost: 25000,
+    id: "SBS-1", user_id: "u-old", status: "Dikirim", shipping: "express", payment: "bca", contact, address: null, shipping_cost: 25000, promo_code: null, discount: 0,
     total: 9, courier: "JNE", tracking_number: "X1", created_at: new Date("2026-12-01T00:00:00Z"), updated_at: new Date("2026-12-02T00:00:00Z"),
     items: [{ productId: "a", size: "42", quantity: 1, unitPrice: 9 }], events: [{ status: "Dibayar", note: null, actorName: null, createdAt: "x" }],
     account_id: null, account_name: null, account_email: null,
@@ -66,7 +66,7 @@ describe("getAdminOrder", () => {
   it("maps the order and falls back to the checkout contact for a deleted account", async () => {
     seed(() => ({ rows: [row] }));
     expect(await getAdminOrder("SBS-1")).toEqual({
-      id: "SBS-1", status: "Dikirim", shipping: "express", payment: "bca", contact, address: null, shippingCost: 25000, total: 9,
+      id: "SBS-1", status: "Dikirim", shipping: "express", payment: "bca", contact, address: null, shippingCost: 25000, promoCode: null, discount: 0, total: 9,
       courier: "JNE", trackingNumber: "X1", createdAt: "2026-12-01T00:00:00.000Z", updatedAt: "2026-12-02T00:00:00.000Z",
       items: row.items, events: row.events, account: { id: "u-old", name: "Tamu", email: "tamu@t.com" },
     });

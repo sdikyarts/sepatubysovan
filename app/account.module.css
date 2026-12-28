@@ -589,6 +589,21 @@
 
 /* ===================== Responsive (Figma tablet 71:8533…72:9430, mobile 71:8837…72:9874) ===================== */
 @media (max-width: 1023px) {
+  /* Fingers need 44px. Text links grow without moving the lines around them. */
+  .input,
+  .form .primary,
+  .form .checkbox {
+    min-height: 44px;
+  }
+
+  .form .link,
+  .switch a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    margin: -12px 0;
+  }
+
   .columns {
     flex-direction: column;
     gap: 36px;

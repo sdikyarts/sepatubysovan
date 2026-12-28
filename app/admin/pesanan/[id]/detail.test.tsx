@@ -18,7 +18,7 @@ const baseOrder: AdminOrder = {
   id: "SBS-1", status: "Dibayar", shipping: "reguler", payment: "bca",
   contact: { name: "Ani", email: "ani@test.com", phone: "0812", taxInvoice: false },
   address: { street: "Jl. Mawar 1", province: "Jawa Tengah", city: "Semarang", district: "Tembalang", postalCode: "50275", note: "" },
-  shippingCost: 0, total: 1789000, courier: null, trackingNumber: null, createdAt: "2026-12-01T03:00:00Z", updatedAt: "2026-12-01T03:00:00Z",
+  shippingCost: 0, promoCode: null, discount: 0, total: 1789000, courier: null, trackingNumber: null, createdAt: "2026-12-01T03:00:00Z", updatedAt: "2026-12-01T03:00:00Z",
   items: [{ productId: "mrcx3fd", size: "42", quantity: 1, unitPrice: 1789000 }, { productId: "gone", size: "40", quantity: 1, unitPrice: 0 }],
   account: { id: "u-ani", name: "Ani A", email: "ani.a@test.com" },
   events: [{ status: "Dibayar", note: null, actorName: null, createdAt: "2026-12-01T03:00:00Z" }],

@@ -1,6 +1,6 @@
 # sepatubysovan: Admin Area Plan
 
-Status: approved, step 1 in progress.
+Status: all 7 steps built, plus promo codes. Payment proof review is not started; payments are still a dummy.
 Decisions: first Owner is `admin@test.com` on every environment (production, staging, dev), at the owner's request; many staff types through permission-based roles; order status depends on the shipping option; courier is free text for now.
 
 ---
@@ -34,9 +34,15 @@ Every item is grounded in data the site has or will have. No placeholder screens
 - Real numbers only, counted from the database: orders waiting for action, today's orders and revenue, sold-out sizes.
 - No invented charts or percentages.
 
+### 5. Promo codes
+
+- Create codes that take off a percentage or a fixed amount, with an optional maximum, minimum spend, end date and total quota, and a once-per-account rule.
+- The discount applies to products, never to shipping. The server checks the code again when the order is placed.
+- Codes are never deleted or renamed, because past orders point to them. Staff turn them off instead.
+- Cancelling an order gives its use of the code back.
+
 ### Later, only if wanted
 
-- Promo codes (checkout already has a "Kode Promo" field).
 - Payment proof review, if manual bank transfer is added.
 
 ---
@@ -51,6 +57,7 @@ Roles are not hard-coded. A role is a named set of permissions, so new staff typ
 |---|---|
 | Orders | view, update status, cancel, edit tracking |
 | Products | view, edit details and prices, manage sizes and stock, manage photos, hide or show |
+| Promo codes | view, create and edit |
 | Customers | view (contact details are personal data, so this is a separate permission) |
 | Staff | manage staff and roles (owner level) |
 | Overview | view sales numbers |
@@ -64,7 +71,7 @@ Roles are not hard-coded. A role is a named set of permissions, so new staff typ
 | Tim Pesanan | View orders, update status, add tracking |
 | Tim Gudang | View orders, manage sizes and stock |
 | Tim Katalog | Edit product details, prices, photos, hide or show |
-| Customer Service | View orders and customers, cancel orders; no catalogue access |
+| Customer Service | View orders, customers and promo codes, cancel orders; no catalogue access |
 
 Customer stays the default for every new sign-up and has no admin access.
 
