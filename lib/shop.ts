@@ -9,6 +9,5 @@ export const shop = {
   ],
   addresses: [
     { city: "Semarang", street: "Jl. Puri Anjasmoro Blok B 10 No. 9" },
-    { city: "Kudus", street: "Jl. Nitisemito No. 43" },
   ],
 };
