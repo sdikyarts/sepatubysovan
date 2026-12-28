@@ -741,6 +741,11 @@ button.shippingCard {
     grid-template-columns: 1fr;
   }
 
+  /* A span of 2 would add a second column to the one-column grid. */
+  .span2 {
+    grid-column: auto;
+  }
+
   /* Key/value rows: label above value. */
   .details {
     grid-template-columns: 1fr;
