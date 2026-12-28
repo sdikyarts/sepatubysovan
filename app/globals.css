@@ -49,14 +49,6 @@ button, input, select, textarea {
 }
 
 
-/* Home hero colour, registered as a <color> so slide changes blend the background and the
-   gradients built from it (app/page.tsx HeroCarousel). */
-@property --hero-bg {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #1e1e20;
-}
-
 /* Native grouping/status elements used instead of ARIA roles: no browser chrome, block layout. */
 :where(fieldset) {
   min-width: 0;

@@ -31,10 +31,36 @@
   top: var(--nav-top);
   margin: var(--nav-top) var(--gutter) 0;
   transform-origin: top center;
-  transition: transform 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+  transition: transform 200ms ease;
   border-radius: 12px;
   background: #fafafa;
   box-shadow: 0 16px 40px #0f0f0f14, 0 4px 12px #0f0f0f1a;
+}
+
+/* The grey look (::before) and the stronger hover shadow (::after) are layers that fade in.
+   Animating the bar's own colour and shadow would repaint them on every frame. */
+.navbar::before,
+.navbar::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.navbar::before {
+  background: #b4aaaa;
+}
+
+.navbar::after {
+  box-shadow: 0 20px 48px #0f0f0f1a, 0 6px 16px #0f0f0f14;
+}
+
+.navbar:hover::after {
+  opacity: 1;
 }
 
 .mainNav {
@@ -216,7 +242,6 @@
 
 .navbar:hover {
   transform: scale(1.02);
-  box-shadow: 0 20px 48px #0f0f0f24, 0 6px 16px #0f0f0f24;
 }
 
 /* Login stands in for Profile while signed out: filled with Profile's hover navy, and one step
@@ -255,6 +280,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .navbar,
+  .navbar::before,
+  .navbar::after,
   .search,
   .navButtons a,
   .categoryNav a {
@@ -297,8 +324,8 @@
 }
 
 /* Grey bar with light controls: plain pages, and the home navbar once past the hero. */
-.navbarLight {
-  background: #b4aaaa;
+.navbarLight::before {
+  opacity: 1;
 }
 
 .navbarLight .search,

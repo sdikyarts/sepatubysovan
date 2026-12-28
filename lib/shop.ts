@@ -1,8 +1,10 @@
-/** The real shop's public contacts, from its own Instagram, Threads and Linktree, checked 28 December 2026. */
+/** The real shop's public contacts, from its own accounts, checked 28 December 2026. */
 export const shop = {
   links: [
     { name: "WhatsApp", label: "0881-8671-005", href: "https://wa.me/628818671005" },
     { name: "Instagram", label: "@sepatubysovan", href: "https://www.instagram.com/sepatubysovan/" },
+    { name: "Facebook", label: "Sepatubysovan", href: "https://www.facebook.com/people/Sepatubysovan/61590756684389/" },
+    { name: "Threads", label: "@sepatubysovan", href: "https://www.threads.com/@sepatubysovan" },
     { name: "TikTok", label: "@sepatusovan", href: "https://www.tiktok.com/@sepatusovan" },
   ],
   addresses: [
