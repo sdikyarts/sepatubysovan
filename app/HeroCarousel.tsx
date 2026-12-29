@@ -11,10 +11,10 @@ import styles from "./home.module.css";
 // a deeper shade of the Figma grey #948181, because the yellow title on #948181 is 2.81:1
 // (fails even large-text AA); on #6e5f5f it is 4.64:1.
 const SLIDES = [
-  { id: "terbaru", title: "Koleksi Terbaru", href: "/produk", color: "#1e1e20", image: "/home/hero/new-balance-mrcx3fd.webp", alt: "Sepatu lari New Balance hitam dan kuning" },
-  { id: "men", title: "Koleksi Men", href: "/produk/men", color: "#204478", image: "/home/hero/hoka-cielo-x1.webp", alt: "Sepatu lari HOKA biru muda" },
-  { id: "women", title: "Koleksi Women", href: "/produk/women", color: "#ab2975", image: "/home/hero/puma-playstation.webp", alt: "Sepatu Puma x PlayStation putih dan biru" },
-  { id: "unisex", title: "Koleksi Unisex", href: "/produk/unisex", color: "#6e5f5f", image: "/home/hero/skechers-256009.webp", alt: "Sepatu Skechers abu-abu dan hitam" },
+  { id: "terbaru", title: "Koleksi Terbaru", href: "/produk", color: "#1e1e20", image: "/home/hero/adidas-adiracer-amg.webp", alt: "Sepatu Adidas Adiracer Mercedes-AMG hitam dan hijau toska" },
+  { id: "men", title: "Koleksi Men", href: "/produk/men", color: "#204478", image: "/home/hero/adidas-evo-sl-woven.webp", alt: "Sepatu lari Adidas Adizero EVO SL biru dan putih" },
+  { id: "women", title: "Koleksi Women", href: "/produk/women", color: "#ab2975", image: "/home/hero/hoka-mach-x2.webp", alt: "Sepatu lari HOKA Mach X2 biru muda" },
+  { id: "unisex", title: "Koleksi Unisex", href: "/produk/unisex", color: "#6e5f5f", image: "/home/hero/ua-echo-x-mansory-teal.webp", alt: "Sepatu Under Armour x Mansory hijau toska dan hitam" },
   { id: "kids", title: "Koleksi Kids", href: "/produk/kids", color: "#b8441a", image: "/home/hero/converse-malden-street.webp", alt: "Sepatu anak Converse cokelat bata" },
 ] as const;
 
