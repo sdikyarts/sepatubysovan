@@ -14,12 +14,13 @@ const navButtons = [
   { label: "Cart", href: "/cart", icon: "/home/icon-cart.svg", width: 16.2, height: 18.9 },
 ];
 const profileIcon = { icon: "/home/icon-profile.svg", width: 18, height: 18 };
-const profileButton = { label: "Profile", href: "/profil", ...profileIcon };
+const profileButton = { label: "Profil", href: "/profil", ...profileIcon };
 const loginButton = { label: "Login", href: "/login", ...profileIcon };
 
 /**
  * "dark" sits over a dark hero (Figma Position=OnDark); "light" is used on plain pages (Position=OnLight).
- * Pass `query`/`onQueryChange` to filter in place; otherwise searching navigates to /produk?q=.
+ * Pass `query`/`onQueryChange` to also filter in place while typing. Enter always opens /produk?q=,
+ * because a page that filters in place may only show part of the results.
  */
 export default function Navbar({
   variant = "light",
@@ -40,7 +41,7 @@ export default function Navbar({
     Wishlist: wishlist.ids.length,
     Cart: cart.items.reduce((sum, item) => sum + item.quantity, 0),
   };
-  // Profile when signed in, Login when not. Until the session is known the button holds its
+  // Profil when signed in, Login when not. Until the session is known the button holds its
   // place invisibly, so signed-in customers never see "Login" flash past.
   const { data: session, isPending } = authClient.useSession();
   const accountButton = session?.user ? profileButton : loginButton;
@@ -106,7 +107,7 @@ export default function Navbar({
         <form id="navbar-search" className={styles.search} role="search" onSubmit={(event) => {
           event.preventDefault();
           setSearchOpen(false);
-          if (!onQueryChange) router.push(`/produk?q=${encodeURIComponent(value.trim())}`);
+          if (value.trim() || !onQueryChange) router.push(`/produk?q=${encodeURIComponent(value.trim())}`);
         }}>
           <Image src="/home/icon-search.svg" width={18} height={18} alt="" />
           <input

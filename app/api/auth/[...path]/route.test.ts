@@ -1,18 +1,24 @@
-// @vitest-environment node
-import { describe, expect, it, vi } from "vitest";
-import "@/test/api-helpers";
+import { beforeEach, expect, it, vi } from "vitest";
 
-const handlers = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn(), PUT: vi.fn(), DELETE: vi.fn(), PATCH: vi.fn() }));
-vi.mock("@/lib/auth/server", () => ({ auth: { handler: () => handlers } }));
+const m = vi.hoisted(() => ({ post: vi.fn() }));
+vi.mock("@/lib/auth/server", () => ({ auth: { handler: () => ({ GET: vi.fn(), PUT: vi.fn(), DELETE: vi.fn(), PATCH: vi.fn(), POST: m.post }) } }));
 
-import * as route from "./route";
+import { POST } from "./route";
 
-describe("/api/auth/[...path]", () => {
-  it("re-exports every method handler from Neon Auth", () => {
-    expect(route.GET).toBe(handlers.GET);
-    expect(route.POST).toBe(handlers.POST);
-    expect(route.PUT).toBe(handlers.PUT);
-    expect(route.DELETE).toBe(handlers.DELETE);
-    expect(route.PATCH).toBe(handlers.PATCH);
-  });
+const send = (path: string) => POST(new Request(`https://toko.test/api/auth/${path}`, { method: "POST" }), { params: Promise.resolve({ path: [path] }) });
+
+beforeEach(() => vi.clearAllMocks());
+
+it("drops the cached user after a name change, and keeps the answer", async () => {
+  m.post.mockResolvedValue(Response.json({ status: true }));
+  const response = await send("update-user");
+  expect(response.headers.get("set-cookie")).toMatch(/session_data=; .*Max-Age=0/);
+  expect(await response.json()).toEqual({ status: true });
+});
+
+it("leaves other answers and failed changes alone", async () => {
+  m.post.mockResolvedValue(Response.json({}));
+  expect((await send("sign-in/email")).headers.get("set-cookie")).toBeNull();
+  m.post.mockResolvedValue(Response.json({}, { status: 400 }));
+  expect((await send("update-user")).headers.get("set-cookie")).toBeNull();
 });

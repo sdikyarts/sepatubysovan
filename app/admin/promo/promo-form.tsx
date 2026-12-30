@@ -115,7 +115,7 @@ export function PromoForm({ initial, submitLabel, disabled = false, onSubmit }: 
           </div>
           <div className={styles.field}>
             <label htmlFor="promo-end">Hari terakhir (opsional)</label>
-            <input id="promo-end" type="date" value={values.endsOn} min={values.startsOn} onChange={(e) => change({ endsOn: e.target.value })} />
+            <input id="promo-end" type="date" value={values.endsOn} onChange={(e) => change({ endsOn: e.target.value })} />
           </div>
           <div className={styles.field}>
             <label htmlFor="promo-limit">Kuota pemakaian (opsional)</label>

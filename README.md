@@ -6,10 +6,26 @@ An Indonesian-language shoe store with a customer storefront and a staff admin a
 
 ## What's in it
 
-- **Storefront:** catalogue by brand, product pages, wishlist, cart, checkout, customer accounts and order history.
-- **Admin (`/admin`):** overview, orders, products and photos, promo codes, customers, staff and roles. Access is controlled by role permissions, checked on the server.
+- **Storefront:** 85 shoes in Men, Women, Unisex and Kids, with search, filters, product galleries, wishlist and cart. Checkout needs an account, so every order reaches the shop and the customer's order history. Customers can edit their profile and reset their password.
+- **Admin (`/admin`):** sales overview, orders, products and photos, promo codes, customers, staff and roles. "Duplikat produk" starts a new product from an existing one. Access is controlled by role permissions, checked on the server.
+
+Live demo: https://sepatubysovan.vercel.app
 
 Built with Next.js 16 (App Router), React 19, Tailwind CSS 4 with CSS Modules, and Neon for Postgres, sign-in and file storage.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  B[Browser] -->|pages, actions| N[Next.js on Vercel]
+  N -->|SQL| P[(Neon Postgres)]
+  N -->|sessions| A[Neon Auth]
+  N -->|signed upload form| B
+  B -->|photo upload| S[(Neon Object Storage)]
+  S -->|product photos| N
+```
+
+The catalogue is cached and refreshed when staff save a product. Checkout reads live prices and stock, and the server works out the total itself.
 
 ## Setup
 
@@ -24,7 +40,7 @@ Built with Next.js 16 (App Router), React 19, Tailwind CSS 4 with CSS Modules, a
    | Variable | Used for |
    |---|---|
    | `DATABASE_URL` | App queries (pooled connection) |
-   | `DATABASE_URL_UNPOOLED` | Migrations and the staff script (direct connection) |
+   | `DATABASE_URL_UNPOOLED` | Migrations and the scripts in `scripts/` (direct connection) |
    | `NEON_BRANCH` | Branch name, printed by the scripts so you can see where they ran |
    | `NEON_AUTH_BASE_URL` | Neon Auth |
    | `NEON_AUTH_COOKIE_SECRET` | Signing session cookies |
@@ -52,6 +68,20 @@ npm run staff:grant -- you@example.com owner
 
 After that, Owners manage staff at `/admin/staf`. To remove someone's staff access from the command line, pass `--remove` instead of a role.
 
+### Load the catalogue
+
+`db/catalog/instagram.json` lists the shop's shoes with prices, sizes, details and the source post. The photos are not in git: keep them in a folder as `<product id>-1.webp`, `<product id>-2.webp` and so on.
+
+```bash
+node --env-file=.env.local scripts/import-products.mjs db/catalog/instagram.json <photo folder>
+```
+
+This overwrites names, prices, sizes and photos that staff changed in the admin area. Add a version name, such as `hq`, to replace only the photos. After importing on a live site, refresh its cached catalogue:
+
+```bash
+vercel cache invalidate --tag products
+```
+
 ## Commands
 
 | Command | What it does |
@@ -71,9 +101,10 @@ After that, Owners manage staff at `/admin/staf`. To remove someone's staff acce
 | Path | Contents |
 |---|---|
 | `app/` | Pages, components and API routes; the admin area is in `app/admin` |
-| `lib/` | Server modules: catalogue, orders, permissions, staff, storage, auth |
+| `lib/` | Catalogue, orders, promo codes, permissions, staff, storage and sign-in |
 | `db/migrations/` | SQL migrations, applied in filename order |
-| `scripts/` | Migration and staff scripts |
+| `db/catalog/` | The shop's shoes, used by the importer |
+| `scripts/` | Migration, staff and product import scripts |
 | `neon.ts` | Neon services and storage buckets |
 | `docs/admin-plan.md` | Admin area decisions: permissions, roles and order status flow |
 
@@ -87,4 +118,22 @@ Each git branch has its own Neon branch, with separate data and staff accounts.
 | `staging` | staging |
 | `dev` | dev |
 
-Changes move from `dev` to `staging` to `main` through pull requests. Migrations have to be applied to each Neon branch.
+Changes move from `dev` to `staging` to `main` through pull requests. GitHub Actions runs the tests and a SonarCloud scan on each one, and Vercel deploys `main`.
+
+```mermaid
+flowchart LR
+  D[dev] -->|pull request + tests| T[staging] -->|pull request + tests| M[main] --> V[Live site]
+```
+
+Migrations are not applied by a deploy. Run them on each Neon branch with that branch's env file:
+
+```bash
+node --env-file=.env.vercel.staging scripts/migrate.mjs
+```
+
+## Before using it for real sales
+
+- Connect a payment provider. Orders are now saved as paid without any payment.
+- Send order emails. Customers only see updates on the site.
+- Remove the demo notices from checkout, `/bantuan` and `/syarat`.
+- Get the shop's permission to use its photos and contact details.

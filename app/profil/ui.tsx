@@ -7,7 +7,8 @@ import type { Address } from "@/lib/orders";
 import { formatIdr, type Product } from "@/lib/products";
 import styles from "../account.module.css";
 
-export function OrderItem({ product, size, quantity }: Readonly<{ product: Product; size: string; quantity: number }>) {
+/** `unitPrice` is what the customer paid; the product's own price may have changed since. */
+export function OrderItem({ product, size, quantity, unitPrice }: Readonly<{ product: Product; size: string; quantity: number; unitPrice: number }>) {
   return (
     <div className={styles.orderItem}>
       <div className={styles.thumb}>
@@ -18,8 +19,8 @@ export function OrderItem({ product, size, quantity }: Readonly<{ product: Produ
       <div className={styles.orderItemText}>
         <h3>{product.name}</h3>
         <p className={styles.itemPrices}>
-          <span>IDR {formatIdr(product.price)}</span>
-          <OldPrice product={product} />
+          <span>IDR {formatIdr(unitPrice)}</span>
+          <OldPrice product={{ price: unitPrice, oldPrice: product.oldPrice }} />
         </p>
         <p className={styles.itemMeta}>Ukuran {size} - Jumlah {quantity}</p>
       </div>

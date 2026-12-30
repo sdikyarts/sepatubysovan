@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ leave: vi.fn(), signIn: vi.fn(), signUp: vi.fn() }));
+const m = vi.hoisted(() => ({ leave: vi.fn(), signIn: vi.fn(), signUp: vi.fn(), fromCheckout: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
   usePathname: () => "/login",
@@ -11,7 +11,9 @@ vi.mock("@/lib/auth/client", () => ({
   authClient: { signIn: { email: m.signIn }, signUp: { email: m.signUp }, useSession: () => ({ data: null }) },
 }));
 
-vi.mock("@/lib/after-auth", () => ({ openAfterAuth: m.leave }));
+vi.mock("@/lib/after-auth", () => ({
+  openAfterAuth: m.leave, cameFromCheckout: m.fromCheckout, useCheckoutQuery: () => (m.fromCheckout() ? "?lanjut=checkout" : ""),
+}));
 
 import LoginPage from "../login/page";
 import RegisterPage from "../register/page";
@@ -47,6 +49,17 @@ it("login sends staff to the admin area", async () => {
   type("Password", "rahasia1");
   submit("Login");
   await waitFor(() => expect(m.leave).toHaveBeenCalledWith("/admin"));
+});
+
+it("login brings a customer from checkout back to checkout, and Daftar keeps that", async () => {
+  m.fromCheckout.mockReturnValue(true);
+  m.signIn.mockResolvedValue({ error: null });
+  render(<LoginPage />);
+  expect(screen.getByRole("link", { name: "Daftar sekarang" }).getAttribute("href")).toBe("/register?lanjut=checkout");
+  type("Email", "ani@test.com");
+  type("Password", "rahasia1");
+  submit("Login");
+  await waitFor(() => expect(m.leave).toHaveBeenCalledWith("/cart/checkout/detail"));
 });
 
 it("login reports a wrong password", async () => {
