@@ -12,6 +12,8 @@ function createStore<T>(key: string, initial: T, endpoint: string, field: string
   const listeners = new Set<() => void>();
   let cache: T | undefined;
   let account = false; // true while a signed-in customer's data is loaded
+  let unsaved: { value: T } | null = null;
+  let saving = false;
 
   function readLocal(): T {
     try {
@@ -32,14 +34,44 @@ function createStore<T>(key: string, initial: T, endpoint: string, field: string
     listeners.forEach((listener) => listener());
   }
 
+  /** keepalive: the save still finishes when the customer leaves the page right after a change. */
+  function put(value: T) {
+    return fetch(endpoint, {
+      method: "PUT", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ [field]: value }),
+    });
+  }
+
+  /** One save at a time, always the newest value, so an older save can't undo a newer change. */
+  async function saveAll() {
+    saving = true;
+    while (unsaved) {
+      const { value } = unsaved;
+      unsaved = null;
+      try {
+        const response = await put(value);
+        const data = response.ok ? await response.json() : null;
+        if (data && account && !unsaved) set(data[field] as T);
+      } catch {
+        // Offline: the change stays on screen and goes along with the next save.
+      }
+    }
+    saving = false;
+  }
+
+  /** Leaving the page: send a change that was still waiting for the previous save. */
+  function saveBeforeLeaving() {
+    if (!unsaved) return;
+    const { value } = unsaved;
+    unsaved = null;
+    put(value).catch(() => {});
+  }
+
   function write(next: T) {
     set(next);
     if (account) {
       // Optimistic: the UI updates now; the account copy is replaced in the background.
-      fetch(endpoint, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ [field]: next }) })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => data && account && set(data[field] as T))
-        .catch(() => {});
+      unsaved = { value: next };
+      if (!saving) void saveAll();
     } else {
       window.localStorage.setItem(key, JSON.stringify(next));
     }
@@ -61,6 +93,7 @@ function createStore<T>(key: string, initial: T, endpoint: string, field: string
   function resetToGuest() {
     if (!account) return;
     account = false;
+    unsaved = null;
     set(readLocal());
   }
 
@@ -72,6 +105,8 @@ function createStore<T>(key: string, initial: T, endpoint: string, field: string
   function useValue() {
     return useSyncExternalStore(subscribe, read, () => initial);
   }
+
+  if (typeof window !== "undefined") window.addEventListener("pagehide", saveBeforeLeaving);
 
   return { read, write, useValue, loadAccount, resetToGuest };
 }
