@@ -16,8 +16,6 @@ type Can = { edit: boolean; stock: boolean; photos: boolean; visibility: boolean
 // EU sizes offered as quick toggles; anything else can be typed in.
 const COMMON_SIZES = ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46"];
 
-/** EU sizes in numeric order (42 before 42.5 before 43). */
-
 export function ProductEditor({ product, can }: Readonly<{ product: AdminProduct; can: Can }>) {
   const router = useRouter();
   return (
@@ -27,6 +25,7 @@ export function ProductEditor({ product, can }: Readonly<{ product: AdminProduct
         <h1>{product.name}</h1>
         <span className={styles.status} data-tone={product.visible ? "moving" : "cancelled"}>{product.visible ? "Tampil di toko" : "Tersembunyi"}</span>
         {product.visible && <Link href={productHref(product)} className={styles.back} target="_blank">Lihat di toko</Link>}
+        {can.edit && <Link href={`/admin/produk/baru?dari=${encodeURIComponent(product.id)}`} className={styles.back}>Duplikat produk</Link>}
       </div>
 
       <div className={styles.detail}>
@@ -128,7 +127,7 @@ function StockPanel({ product, enabled, onSaved }: Readonly<{ product: AdminProd
       {enabled && (
         <form className={styles.search} onSubmit={addCustomSize}>
           <label htmlFor="custom-size" className={styles.searchLabel}>Ukuran lain</label>
-          <input id="custom-size" value={custom} placeholder="Contoh: 42.5 atau 42 2/3" className={styles.smallInput} onChange={(e) => setCustom(e.target.value)} />
+          <input id="custom-size" value={custom} placeholder="42 2/3" className={styles.smallInput} onChange={(e) => setCustom(e.target.value)} />
           <button type="submit" className={`${styles.buttonSecondary} ${styles.alignStart}`}>Tambah</button>
         </form>
       )}
