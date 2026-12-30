@@ -132,6 +132,50 @@ describe("signing in and out", () => {
   });
 });
 
+describe("saving to the account", () => {
+  type Save = { quantity: number; keepalive?: boolean; finish: () => void };
+
+  /** Signed in with an empty cart; every save waits until the test finishes it. */
+  async function signedInCart() {
+    const saves: Save[] = [];
+    vi.mocked(fetch).mockImplementation((url, init) => {
+      if (init?.method !== "PUT") return Promise.resolve({ ok: true, json: async () => (url === "/api/cart" ? { items: [] } : { ids: [] }) } as Response);
+      const body = JSON.parse(String(init.body));
+      return new Promise((resolve) => {
+        saves.push({ quantity: body.items[0].quantity, keepalive: init.keepalive, finish: () => resolve({ ok: true, json: async () => body } as Response) });
+      });
+    });
+    const store = await loadStore();
+    await act(() => store.syncAccount(true));
+    return { saves, cart: renderHook(() => store.useCart()).result };
+  }
+
+  it("lets a save finish after the customer leaves the page", async () => {
+    const { saves, cart } = await signedInCart();
+    act(() => cart.current.add("a", "41"));
+    expect(saves).toMatchObject([{ quantity: 1, keepalive: true }]);
+  });
+
+  it("saves one change at a time and keeps the newest quantity", async () => {
+    const { saves, cart } = await signedInCart();
+    act(() => cart.current.add("a", "41"));
+    act(() => cart.current.setQuantity("a", "41", 2));
+    act(() => cart.current.setQuantity("a", "41", 3));
+    expect(saves).toHaveLength(1);
+    await act(async () => saves[0].finish());
+    expect(cart.current.items[0].quantity).toBe(3); // the older answer (1) is ignored
+    expect(saves.map((save) => save.quantity)).toEqual([1, 3]);
+  });
+
+  it("sends a waiting change when the page closes", async () => {
+    const { saves, cart } = await signedInCart();
+    act(() => cart.current.add("a", "41"));
+    act(() => cart.current.setQuantity("a", "41", 5));
+    window.dispatchEvent(new Event("pagehide"));
+    expect(saves.map((save) => save.quantity)).toEqual([1, 5]);
+  });
+});
+
 describe("useSavedReady", () => {
   it("turns true after the first sync, even when loading the account fails", async () => {
     const { syncAccount, useSavedReady } = await loadStore();
