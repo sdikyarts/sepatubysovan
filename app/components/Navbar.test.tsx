@@ -51,13 +51,13 @@ describe("Navbar", () => {
     expect(screen.getByRole("link", { name: "sepatubysovan beranda" }).getAttribute("href")).toBe("/");
   });
 
-  it("offers Login while signed out and Profile once signed in", () => {
+  it("offers Login while signed out and Profil once signed in", () => {
     const { rerender } = render(<Navbar />);
     expect(screen.getByRole("link", { name: "Login" }).getAttribute("href")).toBe("/login");
-    expect(screen.queryByRole("link", { name: "Profile" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Profil" })).toBeNull();
     auth.useSession.mockReturnValue({ data: { user: { id: "u1" } }, isPending: false });
     rerender(<Navbar />);
-    expect(screen.getByRole("link", { name: "Profile" }).getAttribute("href")).toBe("/profil");
+    expect(screen.getByRole("link", { name: "Profil" }).getAttribute("href")).toBe("/profil");
     expect(screen.queryByRole("link", { name: "Login" })).toBeNull();
   });
 
@@ -76,7 +76,7 @@ describe("Navbar", () => {
     expect(push).toHaveBeenCalledWith("/produk?q=hoka%20run");
   });
 
-  it("filters in place when given onQueryChange", () => {
+  it("filters in place when given onQueryChange, and Enter opens all results", () => {
     const onQueryChange = vi.fn();
     render(<Navbar query="abc" onQueryChange={onQueryChange} />);
     const input = screen.getByRole("searchbox", { name: "Cari sepatu" }) as HTMLInputElement;
@@ -84,7 +84,7 @@ describe("Navbar", () => {
     fireEvent.change(input, { target: { value: "abcd" } });
     expect(onQueryChange).toHaveBeenCalledWith("abcd");
     fireEvent.submit(screen.getByRole("search"));
-    expect(push).not.toHaveBeenCalled();
+    expect(push).toHaveBeenCalledWith("/produk?q=abc");
   });
 
   it("shows wishlist and cart counts", () => {

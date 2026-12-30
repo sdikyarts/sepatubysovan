@@ -1,7 +1,7 @@
 # sepatubysovan: Admin Area Plan
 
 Status: all 7 steps built, plus promo codes. Payment proof review is not started; payments are still a dummy.
-Decisions: first Owner is `admin@test.com` on every environment (production, staging, dev), at the owner's request; many staff types through permission-based roles; order status depends on the shipping option; courier is free text for now.
+Decisions: the first Owner was `admin@test.com` on every environment, at the owner's request (production has its own Owner since 28 December 2026); many staff types through permission-based roles; order status depends on the shipping option; courier is free text for now.
 
 ---
 

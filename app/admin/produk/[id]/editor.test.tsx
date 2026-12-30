@@ -35,6 +35,7 @@ describe("ProductEditor", () => {
     render(<ProductEditor product={product({ visible: false, images: [], soldOut: undefined })} can={none} />);
     expect(screen.getByText("Tersembunyi", { selector: "span" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Lihat di toko" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Duplikat produk" })).toBeNull();
     expect(screen.getAllByText("Role Anda hanya bisa melihat bagian ini.")).toHaveLength(3);
     expect(screen.getByText("Role Anda tidak bisa mengubah tampilan produk.")).toBeTruthy();
     expect(screen.getByText("Tambahkan minimal satu foto sebelum menampilkan produk.")).toBeTruthy();
@@ -47,6 +48,7 @@ describe("ProductEditor", () => {
     m.details.mockResolvedValueOnce({ ok: true, data: null }).mockResolvedValueOnce({ ok: false, error: "Gagal." });
     render(<ProductEditor product={product()} can={all} />);
     expect(screen.getByRole("link", { name: "Lihat di toko" }).getAttribute("href")).toBe("/produk/new-balance/men/mrcx3fd");
+    expect(screen.getByRole("link", { name: "Duplikat produk" }).getAttribute("href")).toBe("/admin/produk/baru?dari=mrcx3fd");
     fireEvent.click(btn("Simpan detail"));
     expect(await screen.findByText("Tersimpan.")).toBeTruthy();
     expect(m.details).toHaveBeenCalledWith("mrcx3fd", expect.objectContaining({ name: "MRCX3FD", details: [["Warna", "Black"]] }));

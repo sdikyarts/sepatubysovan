@@ -77,8 +77,12 @@ export async function getAdminProduct(id: string) {
   return (await listAdminProducts()).find((p) => p.id === id) ?? null;
 }
 
-/** New products start hidden with no photo, so nothing half-finished reaches the shop. */
-export async function createProduct(input: ProductDetailsInput) {
+/**
+ * New products start hidden with no photo, so nothing half-finished reaches the shop. They go
+ * first in the shop's order ("Koleksi Terbaru"). A copy also takes over the sizes of the product
+ * it was made from, all in stock.
+ */
+export async function createProduct(input: ProductDetailsInput, copiedFrom?: string) {
   const d = cleanDetails(input);
   const base = slugify(d.name) || "produk";
   let id = base;
@@ -90,9 +94,9 @@ export async function createProduct(input: ProductDetailsInput) {
   }
   await db.query(
     `insert into products (id, brand, brand_slug, gender, name, image, images, price, old_price, sizes, details, visible, position)
-     values ($1, $2, $3, $4, $5, '', '{}', $6, $7, '{40,41,42,43,44}', $8, false,
-             (select coalesce(max(position), 0) + 1 from products))`,
-    [id, d.brand, d.brandSlug, d.gender, d.name, d.price, d.oldPrice, JSON.stringify(d.details)],
+     values ($1, $2, $3, $4, $5, '', '{}', $6, $7, coalesce((select sizes from products where id = $9), '{40,41,42,43,44}'), $8, false,
+             (select coalesce(min(position), 1) - 1 from products))`,
+    [id, d.brand, d.brandSlug, d.gender, d.name, d.price, d.oldPrice, JSON.stringify(d.details), copiedFrom ?? null],
   );
   return id;
 }

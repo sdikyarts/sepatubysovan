@@ -76,7 +76,7 @@ export default function HelpPage() {
             <section id="faq" aria-labelledby="judul-faq">
               <h2 id="judul-faq">FAQ</h2>
               <h3>Apakah harus punya akun untuk memesan?</h3>
-              <p>Tidak. Tanpa akun, detail pesanan hanya tampil di browser yang Anda pakai saat memesan dan tidak masuk ke Riwayat Pesanan.</p>
+              <p>Ya. Pesanan tersimpan di akun Anda, jadi statusnya bisa dilihat di Riwayat Pesanan. Isi cart tetap ada setelah Anda login atau daftar.</p>
               <h3>Kenapa ukuran saya tidak bisa dipilih?</h3>
               <p>Ukuran yang redup sedang habis.</p>
               <h3>Kenapa kode promo saya ditolak?</h3>

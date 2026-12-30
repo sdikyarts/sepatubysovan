@@ -4,17 +4,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/store";
 import { promoDiscount } from "@/lib/promo";
-import { paymentGroups, shippingOptions, updateCheckout, useCheckout, useHydrated, type PaymentId, type PlacedOrder } from "../../checkout-store";
+import { paymentGroups, updateCheckout, useCheckout, useHydrated, type PaymentId, type PlacedOrder } from "../../checkout-store";
 import { CartShell, DetailList, EmptyCart, OrderSummary, PageTitle, PaymentLogo, ShippingCard, StepHeader, addressRows, contactRows, subtotalOf, toLines } from "../../components";
 import styles from "../../cart.module.css";
 import { useCatalog } from "@/app/components/CatalogProvider";
 
 const crumbs = [{ label: "Home", href: "/" }, { label: "Cart", href: "/cart" }, { label: "Checkout" }];
-
-function orderId(date: Date) {
-  const stamp = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, "0")}${String(date.getDate()).padStart(2, "0")}`;
-  return `SBS-${stamp}-${String(Math.floor(Math.random() * 9000) + 1000)}`;
-}
 
 export default function CheckoutPaymentPage() {
   const catalog = useCatalog();
@@ -37,30 +32,26 @@ export default function CheckoutPaymentPage() {
   const [paying, setPaying] = useState(false);
 
   async function pay() {
-    const shippingCost = shippingOptions[checkout.shipping!].cost;
-    const subtotal = subtotalOf(lines);
-    const discount = checkout.promo ? promoDiscount(checkout.promo, subtotal) : 0;
     // A code the cart no longer qualifies for shows no discount, so it isn't sent either.
-    const promo = checkout.promo && discount > 0 ? { code: checkout.promo.code, discount } : undefined;
-    let order: PlacedOrder = { id: orderId(new Date()), paidAt: new Date().toISOString(), items: cart.items, shippingCost, promo, total: subtotal - discount + shippingCost };
+    const promoCode = checkout.promo && promoDiscount(checkout.promo, subtotalOf(lines)) > 0 ? checkout.promo.code : undefined;
     setPaying(true);
-    // Signed-in customers: save the order to their account (server re-prices it). Guests (401) keep a browser-only order.
+    // The server re-prices the order and saves it to the customer's account.
     const response = await fetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: cart.items, shipping: checkout.shipping, payment, contact: checkout.contact, address: checkout.address ?? null, promoCode: promo?.code }),
+      body: JSON.stringify({ items: cart.items, shipping: checkout.shipping, payment, contact: checkout.contact, address: checkout.address ?? null, promoCode }),
     }).catch(() => null);
-    if (response?.ok) {
-      const { order: saved } = await response.json();
-      order = {
-        id: saved.id, paidAt: saved.createdAt, items: cart.items, shippingCost: saved.shippingCost, total: saved.total,
-        promo: saved.promoCode ? { code: saved.promoCode, discount: saved.discount } : undefined,
-      };
-    } else if (response?.status !== 401) {
+    const body = await response?.json().catch(() => null);
+    if (!response?.ok || !body) {
       setPaying(false);
-      const body = await response?.json().catch(() => null);
+      if (response?.status === 401) return setError("Sesi Anda berakhir. Muat ulang halaman, lalu login lagi.");
       return setError(body?.error ?? "Pembayaran gagal diproses. Coba lagi sebentar lagi.");
     }
+    const saved = body.order;
+    const order: PlacedOrder = {
+      id: saved.id, paidAt: saved.createdAt, items: cart.items, shippingCost: saved.shippingCost, total: saved.total,
+      promo: saved.promoCode ? { code: saved.promoCode, discount: saved.discount } : undefined,
+    };
     updateCheckout({ payment, order, promo: undefined });
     cart.clear();
     router.push("/cart/checkout/berhasil");

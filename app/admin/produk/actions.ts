@@ -25,8 +25,8 @@ async function run<T>(permission: Permission, fn: () => Promise<T>, refresh = tr
   }
 }
 
-export async function createProductAction(input: products.ProductDetailsInput) {
-  return run("products.edit", () => products.createProduct(input));
+export async function createProductAction(input: products.ProductDetailsInput, copiedFrom?: string) {
+  return run("products.edit", () => products.createProduct(input, copiedFrom));
 }
 
 export async function updateDetailsAction(id: string, input: products.ProductDetailsInput) {

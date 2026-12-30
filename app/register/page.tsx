@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AuthCheckbox, AuthForm, AuthInputs } from "../components/AuthForm";
-import { openAfterAuth } from "@/lib/after-auth";
+import { cameFromCheckout, openAfterAuth, useCheckoutQuery } from "@/lib/after-auth";
 import { authClient } from "@/lib/auth/client";
 import { authFailure } from "@/lib/auth/request";
 import { isEmail } from "@/lib/email";
@@ -34,6 +34,7 @@ function validate(data: FormData) {
 export default function RegisterPage() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const checkoutQuery = useCheckoutQuery();
 
   async function signUp(data: FormData) {
     const message = validate(data);
@@ -48,18 +49,18 @@ export default function RegisterPage() {
     // Phone lives in our own customer_profiles table (Better Auth users have no phone field).
     await fetch("/api/profile", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: get("phone") }) });
     setPending(false);
-    openAfterAuth("/");
+    openAfterAuth(cameFromCheckout() ? "/cart/checkout/detail" : "/");
   }
 
   return (
     <AuthForm
       title="Daftar"
-      subtitle="Buat akun untuk checkout lebih cepat dan simpan wishlist"
+      subtitle="Buat akun untuk checkout dan simpan wishlist"
       error={error}
       pending={pending}
       onChange={() => setError("")}
       onSubmit={signUp}
-      switchLink={<>Sudah punya akun? <Link href="/login">Login</Link></>}
+      switchLink={<>Sudah punya akun? <Link href={`/login${checkoutQuery}`}>Login</Link></>}
     >
       <AuthInputs fields={fields} />
       <p className={styles.hint}>{PASSWORD_RULE}</p>
