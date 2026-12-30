@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { openAfterAuth } from "@/lib/after-auth";
+import { cameFromCheckout, openAfterAuth, useCheckoutQuery } from "@/lib/after-auth";
 import { authClient } from "@/lib/auth/client";
 import { authFailure } from "@/lib/auth/request";
 import { isEmail } from "@/lib/email";
@@ -18,6 +18,7 @@ const fields = [
 export default function LoginPage() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const checkoutQuery = useCheckoutQuery();
 
   async function signIn(data: FormData) {
     const email = formText(data, "email").trim();
@@ -30,6 +31,7 @@ export default function LoginPage() {
     if (authError) {
       return setError(authError.status === 401 || authError.code === "INVALID_EMAIL_OR_PASSWORD" ? "Email atau password salah." : "Gagal login. Coba lagi sebentar lagi.");
     }
+    if (cameFromCheckout()) return openAfterAuth("/cart/checkout/detail");
     // Staff land in the admin area; customers on the homepage.
     const isStaff = (await fetch("/api/admin/me").catch(() => null))?.ok;
     openAfterAuth(isStaff ? "/admin" : "/");
@@ -43,7 +45,7 @@ export default function LoginPage() {
       pending={pending}
       onChange={() => setError("")}
       onSubmit={signIn}
-      switchLink={<>Belum punya akun? <Link href="/register">Daftar sekarang</Link></>}
+      switchLink={<>Belum punya akun? <Link href={`/register${checkoutQuery}`}>Daftar sekarang</Link></>}
     >
       <AuthInputs fields={fields} />
       <div className={styles.row}>

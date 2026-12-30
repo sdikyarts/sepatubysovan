@@ -25,7 +25,10 @@ const BUCKET = "product-photos"; // same bucket and URL shape as lib/admin-produ
 const s3 = new S3Client({ forcePathStyle: true });
 const products = JSON.parse(await readFile(catalogFile, "utf8"));
 
-const keyOf = (id, n, v) => `products/${id}/${v ? `${v}-` : ""}${n}.webp`;
+const keyOf = (id, n, v) => {
+  const file = v ? `${v}-${n}` : n;
+  return `products/${id}/${file}.webp`;
+};
 const urlOf = (key) => `${process.env.AWS_ENDPOINT_URL_S3}/${BUCKET}/${key}`;
 
 async function upload(id, n) {

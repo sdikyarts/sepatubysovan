@@ -78,7 +78,15 @@ describe("createProduct", () => {
     expect(id).toBe("gel-kayano-14-3");
     const insert = db.calls.at(-1)!;
     expect(insert.sql).toContain("insert into products");
-    expect(insert.params).toEqual(["gel-kayano-14-3", "ASICS", "asics", "Men", "Gel Kayano 14", 1500000, 2000000, JSON.stringify([["Bahan", "Kulit"]])]);
+    expect(insert.params).toEqual(["gel-kayano-14-3", "ASICS", "asics", "Men", "Gel Kayano 14", 1500000, 2000000, JSON.stringify([["Bahan", "Kulit"]]), null]);
+  });
+  it("puts new products first and takes over the sizes of the product it was copied from", async () => {
+    const db = shop();
+    await createProduct(valid, "mrcx3fd");
+    const insert = db.calls.at(-1)!;
+    expect(insert.params.at(-1)).toBe("mrcx3fd");
+    expect(insert.sql).toContain("select sizes from products where id = $9");
+    expect(insert.sql).toContain("min(position)");
   });
   it("uses 'produk' when the name has no slug characters", async () => {
     expect(await createProduct({ ...valid, name: "!!!" })).toBe("produk");

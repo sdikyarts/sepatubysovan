@@ -936,6 +936,11 @@
   font-weight: 600;
 }
 
+/* Links beside the title sit on its text line. */
+.headline .back {
+  align-self: baseline;
+}
+
 /* Beats `.search input` so the size row fits inside its panel. */
 .search .smallInput {
   width: 216px;

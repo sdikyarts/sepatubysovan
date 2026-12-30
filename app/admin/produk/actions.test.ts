@@ -43,7 +43,7 @@ describe("product actions", () => {
   });
 
   it.each([
-    ["createProductAction", [input], "products.edit", "createProduct", [input]],
+    ["createProductAction", [input, "p1"], "products.edit", "createProduct", [input, "p1"]],
     ["updateDetailsAction", ["p1", input], "products.edit", "updateDetails", ["p1", input]],
     ["updateStockAction", ["p1", ["40"], ["41"]], "products.stock", "updateStock", ["p1", ["40"], ["41"]]],
     ["setVisibleAction", ["p1", true], "products.visibility", "setVisible", ["p1", true]],
